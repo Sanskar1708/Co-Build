@@ -91,6 +91,33 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/mobile` (`@workspace/mobile`)
+
+Cobuild — a premium dark-themed mobile app (Expo React Native) for professional collaboration.
+
+**Design System:**
+- Colors: deep navy `#0F172A` background, electric blue `#2563EB` primary, violet `#7C3AED`, cyan `#06B6D4`, orange `#F97316`
+- Font: Inter (400/500/600/700 weights via `@expo-google-fonts/inter`)
+- Dark-first theme inspired by Notion/Airbnb/Instagram
+
+**Key Screens:**
+- `app/onboarding.tsx` — 5-step multi-step onboarding (name, domain, skills, expertise, photo)
+- `app/(tabs)/index.tsx` — Home: AI match banner, quick actions, project cards, stats
+- `app/(tabs)/projects.tsx` — Projects with search/filter
+- `app/(tabs)/ideas.tsx` — Idea Tank (real-world problem statements from gov/private orgs)
+- `app/(tabs)/credits.tsx` — Skill Credits marketplace (non-monetary skill exchange)
+- `app/(tabs)/profile.tsx` — Profile, notifications, achievements
+- `app/project/[id].tsx` — Project detail: one-click apply, IP protection, fork
+- `app/idea/[id].tsx` — Idea detail with Pitch Arena submission
+
+**Features:**
+- AI-powered project matching, Pitch Arena (AI assigns best team), Skill Credits exchange
+- IP timestamp protection, government initiative alignment (Startup India, Skill India, AIC)
+- One-click apply, project fork/merge, blockchain-verified certificates
+- AsyncStorage persistence for onboarding, likes, applications, notifications
+
+**State:** `context/AppContext.tsx` — mock data for 6 projects, 4 ideas, 5 skill credits, 5 notifications
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

@@ -1,0 +1,43 @@
+**Role:** Act as a Senior Full-Stack Developer and Lead UI/UX Architect.
+
+**Objective:** Architect and build "Cobuild," a premium, professional digital platform designed to connect diverse professionals (students, mentors, investors, researchers) across all backgrounds (IT, finance, design, engineering) to collaborate on real-world projects and scale startups.
+
+1. Core Platform Logic & User Flow
+
+- **Intelligent Onboarding:** Create a multi-step profile builder where users define interested domains, sub-domains, skillsets, expertise, and upload resumes.
+- **AI Recommendation Engine:** Implement a matching algorithm that notifies users about upcoming projects based on their profile data (interests, skills, experience) without manual searching.
+- **Automated Application:** Include a "One-Click Apply" system that instantly shares the user's full profile and credits with project hiring teams.
+- **Intellectual Property Protection:** Integrate a timestamping system for all project ideas to ensure ownership. Build an AI-driven "Duplicate Detector" that notifies users if a similar idea already exists and directs them to the existing project.
+- **Project Lifecycles:** Support project merging for major collaborations, paid startup opportunities, and "Project Forking"—allowing users to resume abandoned projects (like hackathon ideas) while giving credit to the original creators .
+
+2. Specialized Innovation Modules
+
+- **The Idea Tank:** A dedicated section for government and private organization problem statements. Implement a timed "Pitch Arena" where AI analyzes multiple pitches for feasibility and assigns the problem to the best-suited user/team.
+- **Non-Monetary Skill Exchange:** A marketplace where users trade "Skill Credits" instead of money (e.g., a designer earns credits by helping a startup, then uses them to "hire" a marketer) .
+- **Crowd Brainstorming Arena:** A space for mass-innovation where the community contributes ideas and AI clusters/ranks the best solutions .
+- **Local Collaboration Heatmap:** A visual map showing active projects in nearby colleges/cities to encourage physical innovation clusters .
+- **Failure Archive:** A professional documentation section for failed projects to share "lessons learned" and remove the stigma of failure .
+
+1. AI-Driven Project Management
+
+- **Live Skill Gap Detector:** While a team is building, the AI must automatically identify missing roles (e.g., "Missing: Backend Dev") and recommend specific users to fill the gap .
+- **Project Continuation Engine:** Automatically detect inactive members and suggest replacements to ensure projects don't collapse .
+- **Knowledge Repository:** Post-completion, teams must upload research papers and articles. This becomes a research library for authors and writers to utilize.
+
+1. Reward & Recruitment Ecosystem
+
+- **Dopamine-Driven Rewards:** Every completed contribution earns a certificate with a unique IP address/QR code containing detailed performance analysis and a score (1–10).
+- **Corporate Hiring Portal:** A direct interface for companies to hire users based on their work history, certificates, and accumulated credit points.
+- **Government Backing:** Integrate branding and scheme alignment for "Startup India," "Skill India," and "Atal Incubation Center".
+
+1. UI/UX & Psychological Design (Behavior-Driven)
+
+Design System: Dark-First Premium Aesthetic
+
+- **Color Palette (Ratio: 60/25/10/5):**
+    - **Background (60%):** #0F172A (Deep Dark Mode).
+    - **Primary Identity (25%):** Intelligent Deep Blue (#1E3A8A) for trust and stability.
+    - **Innovation Layer (10%):** Innovation Violet (#7C3AED) and Tech Cyan (#06B6D4) for AI/Creative sections.
+    - **Action & Reward (5%):** Energy Orange (#F97316) for CTA buttons; Success Green (#22C55E) for contribution scores and progress.
+- **Visual Elements:** Use "Blue → Purple" gradients for headers and "Purple → Cyan" gradients for AI-powered sections.
+- **Psychology:** Design the flow to move from Trust (Blue) → Creativity (Purple) → Action (Orange) → Reward (Green) to create an addictive "Achievement Loop" .

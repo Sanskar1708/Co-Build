@@ -1,6 +1,5 @@
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
 import React, { useState } from "react";
 import {
   View,
@@ -22,6 +21,7 @@ const ORG_TYPE_CONFIG = {
 };
 
 function IdeaCard({ item }: { item: IdeaTankItem }) {
+  const [expanded, setExpanded] = useState(false);
   const orgConfig = ORG_TYPE_CONFIG[item.organizationType];
   const isPitching = item.status === "pitching";
   const isOpen = item.status === "open";
@@ -61,13 +61,17 @@ function IdeaCard({ item }: { item: IdeaTankItem }) {
           <View
             style={[
               styles.statusBadge,
-              isOpen ? styles.statusOpen : styles.statusPitching,
+              isOpen ? styles.statusOpen : isPitching ? styles.statusPitching : styles.statusAssigned,
             ]}
           >
             <Text
               style={[
                 styles.statusText,
-                isOpen ? styles.statusTextOpen : styles.statusTextPitching,
+                isOpen
+                  ? styles.statusTextOpen
+                  : isPitching
+                  ? styles.statusTextPitching
+                  : styles.statusTextAssigned,
               ]}
             >
               {item.status === "open" ? "Open" : item.status === "pitching" ? "Pitching" : "Assigned"}
@@ -78,10 +82,21 @@ function IdeaCard({ item }: { item: IdeaTankItem }) {
 
       {/* Title & Org */}
       <Text style={styles.ideaTitle}>{item.title}</Text>
-      <Text style={styles.ideaOrg}>{item.organization}</Text>
-      <Text style={styles.ideaDesc} numberOfLines={3}>
+      <Text style={styles.ideaOrg} numberOfLines={1}>{item.organization}</Text>
+
+      {/* Description — clamped with Read More expander */}
+      <Text
+        style={styles.ideaDesc}
+        numberOfLines={expanded ? undefined : 3}
+      >
         {item.description}
       </Text>
+      <Pressable
+        onPress={() => setExpanded((e) => !e)}
+        hitSlop={{ top: 4, bottom: 4 }}
+      >
+        <Text style={styles.readMore}>{expanded ? "Read less ▲" : "Read more ▼"}</Text>
+      </Pressable>
 
       {/* Tags */}
       <View style={styles.tags}>
@@ -92,24 +107,24 @@ function IdeaCard({ item }: { item: IdeaTankItem }) {
         ))}
       </View>
 
-      {/* Stats */}
+      {/* Stats row */}
       <View style={styles.ideaStats}>
         <View style={styles.ideaStat}>
-          <MaterialCommunityIcons
-            name="trophy-outline"
-            size={14}
-            color={Colors.dark.green}
-          />
+          <MaterialCommunityIcons name="trophy-outline" size={13} color={Colors.dark.green} />
           <Text style={[styles.ideaStatText, { color: Colors.dark.green }]}>
             {item.reward}
           </Text>
         </View>
         <View style={styles.ideaStat}>
-          <Feather name="users" size={13} color={Colors.dark.textSecondary} />
+          <Feather name="users" size={12} color={Colors.dark.textSecondary} />
           <Text style={styles.ideaStatText}>{item.pitchCount} pitches</Text>
         </View>
         <View style={styles.ideaStat}>
-          <Feather name="clock" size={13} color={daysLeft < 7 ? Colors.dark.danger : Colors.dark.textSecondary} />
+          <Feather
+            name="clock"
+            size={12}
+            color={daysLeft < 7 ? Colors.dark.danger : Colors.dark.textSecondary}
+          />
           <Text
             style={[
               styles.ideaStatText,
@@ -121,16 +136,12 @@ function IdeaCard({ item }: { item: IdeaTankItem }) {
         </View>
       </View>
 
-      {/* Pitch Arena Timer */}
+      {/* Pitch Arena notice */}
       {isPitching && item.pitchArenaActive && item.pitchDeadline && (
         <View style={styles.pitchArena}>
-          <MaterialCommunityIcons
-            name="robot-outline"
-            size={14}
-            color={Colors.dark.cyan}
-          />
-          <Text style={styles.pitchArenaText}>
-            AI Pitch Arena closes:{" "}
+          <MaterialCommunityIcons name="robot-outline" size={13} color={Colors.dark.cyan} />
+          <Text style={styles.pitchArenaText} numberOfLines={1}>
+            AI Arena closes:{" "}
             {new Date(item.pitchDeadline).toLocaleDateString("en-IN", {
               day: "numeric",
               month: "short",
@@ -151,10 +162,15 @@ function IdeaCard({ item }: { item: IdeaTankItem }) {
       >
         <MaterialCommunityIcons
           name={isPitching ? "microphone" : "send"}
-          size={15}
-          color="#fff"
+          size={14}
+          color={item.status === "assigned" ? Colors.dark.textMuted : "#fff"}
         />
-        <Text style={styles.pitchBtnText}>
+        <Text
+          style={[
+            styles.pitchBtnText,
+            item.status === "assigned" && { color: Colors.dark.textMuted },
+          ]}
+        >
           {item.status === "assigned"
             ? "Assigned"
             : isPitching
@@ -197,24 +213,15 @@ export default function IdeasScreen() {
           <Text style={styles.subtitle}>Real-world problem statements</Text>
         </View>
         <View style={styles.aiIconBg}>
-          <MaterialCommunityIcons
-            name="lightbulb-on-outline"
-            size={22}
-            color={Colors.dark.orange}
-          />
+          <MaterialCommunityIcons name="lightbulb-on-outline" size={20} color={Colors.dark.orange} />
         </View>
       </View>
 
       {/* AI Banner */}
       <View style={styles.aiBanner}>
-        <MaterialCommunityIcons
-          name="robot-outline"
-          size={18}
-          color={Colors.dark.cyan}
-        />
+        <MaterialCommunityIcons name="robot-outline" size={16} color={Colors.dark.cyan} />
         <Text style={styles.aiBannerText}>
-          AI analyzes all pitches and assigns each problem to the best-suited
-          team after the Pitch Arena closes
+          AI assigns each problem to the best-suited team after the Pitch Arena closes
         </Text>
       </View>
 
@@ -234,7 +241,9 @@ export default function IdeasScreen() {
             style={[styles.tab, activeTab === item.id && styles.tabActive]}
           >
             {item.id === "pitching" && <View style={styles.liveIndicatorSmall} />}
-            <Text style={[styles.tabText, activeTab === item.id && styles.tabTextActive]}>
+            <Text
+              style={[styles.tabText, activeTab === item.id && styles.tabTextActive]}
+            >
               {item.label}
             </Text>
           </Pressable>
@@ -249,7 +258,6 @@ export default function IdeasScreen() {
           { paddingBottom: Platform.OS === "web" ? 84 + 34 : 100 },
         ]}
         showsVerticalScrollIndicator={false}
-        scrollEnabled={!!filtered.length}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Feather name="zap-off" size={40} color={Colors.dark.textMuted} />
@@ -263,10 +271,7 @@ export default function IdeasScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.dark.background,
-  },
+  container: { flex: 1, backgroundColor: Colors.dark.background },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -286,36 +291,35 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   aiIconBg: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+    width: 42,
+    height: 42,
+    borderRadius: 13,
     backgroundColor: "rgba(249,115,22,0.12)",
     alignItems: "center",
     justifyContent: "center",
   },
   aiBanner: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+    alignItems: "flex-start",
+    gap: 8,
     marginHorizontal: 20,
     marginBottom: 14,
-    padding: 12,
+    padding: 11,
     borderRadius: 12,
-    backgroundColor: "rgba(6,182,212,0.08)",
+    backgroundColor: "rgba(6,182,212,0.07)",
     borderWidth: 1,
-    borderColor: "rgba(6,182,212,0.25)",
+    borderColor: "rgba(6,182,212,0.22)",
   },
   aiBannerText: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
     color: Colors.dark.textSecondary,
     flex: 1,
-    lineHeight: 18,
+    lineHeight: 17,
   },
   tabsContainer: {
     paddingHorizontal: 20,
     paddingBottom: 14,
-    gap: 8,
   },
   tab: {
     flexDirection: "row",
@@ -338,9 +342,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
-  tabTextActive: {
-    color: "#fff",
-  },
+  tabTextActive: { color: "#fff" },
   liveIndicatorSmall: {
     width: 6,
     height: 6,
@@ -351,16 +353,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     gap: 12,
   },
-  empty: {
-    alignItems: "center",
-    paddingTop: 60,
-    gap: 12,
-  },
+  empty: { alignItems: "center", paddingTop: 60, gap: 12 },
   emptyTitle: {
     fontSize: 16,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
+
+  // Card
   ideaCard: {
     backgroundColor: Colors.dark.card,
     borderRadius: 16,
@@ -368,6 +368,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.dark.cardBorder,
     gap: 0,
+    overflow: "hidden",
   },
   ideaHeader: {
     flexDirection: "row",
@@ -378,8 +379,9 @@ const styles = StyleSheet.create({
   orgBadge: {
     borderWidth: 1,
     borderRadius: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 3,
+    flexShrink: 0,
   },
   orgBadgeText: {
     fontSize: 10,
@@ -389,6 +391,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    flexShrink: 0,
   },
   pitchActiveBadge: {
     flexDirection: "row",
@@ -400,8 +403,8 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   liveIndicator: {
-    width: 6,
-    height: 6,
+    width: 5,
+    height: 5,
     borderRadius: 3,
     backgroundColor: Colors.dark.green,
   },
@@ -412,30 +415,22 @@ const styles = StyleSheet.create({
   },
   statusBadge: {
     borderRadius: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 3,
   },
-  statusOpen: {
-    backgroundColor: "rgba(37,99,235,0.12)",
-  },
-  statusPitching: {
-    backgroundColor: "rgba(249,115,22,0.12)",
-  },
-  statusText: {
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
-  },
-  statusTextOpen: {
-    color: Colors.dark.primaryBlueBright,
-  },
-  statusTextPitching: {
-    color: Colors.dark.orange,
-  },
+  statusOpen: { backgroundColor: "rgba(37,99,235,0.12)" },
+  statusPitching: { backgroundColor: "rgba(249,115,22,0.12)" },
+  statusAssigned: { backgroundColor: "rgba(34,197,94,0.12)" },
+  statusText: { fontSize: 10, fontFamily: "Inter_600SemiBold" },
+  statusTextOpen: { color: Colors.dark.primaryBlueBright },
+  statusTextPitching: { color: Colors.dark.orange },
+  statusTextAssigned: { color: Colors.dark.green },
+
   ideaTitle: {
     fontSize: 15,
     fontFamily: "Inter_700Bold",
     color: Colors.dark.text,
-    lineHeight: 22,
+    lineHeight: 21,
     marginBottom: 3,
   },
   ideaOrg: {
@@ -448,65 +443,73 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     color: Colors.dark.textSecondary,
-    lineHeight: 18,
+    lineHeight: 19,
+    marginBottom: 4,
+  },
+  readMore: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    color: Colors.dark.primaryBlueBright,
     marginBottom: 10,
   },
   tags: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
+    gap: 5,
     marginBottom: 10,
   },
   tag: {
     backgroundColor: Colors.dark.backgroundSecondary,
     borderRadius: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 3,
   },
   tagText: {
-    fontSize: 11,
+    fontSize: 10,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
   ideaStats: {
     flexDirection: "row",
-    gap: 16,
+    gap: 14,
     marginBottom: 10,
+    alignItems: "center",
   },
   ideaStat: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: 4,
   },
   ideaStatText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
   pitchArena: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    padding: 10,
-    borderRadius: 10,
-    backgroundColor: "rgba(6,182,212,0.08)",
+    gap: 6,
+    padding: 9,
+    borderRadius: 9,
+    backgroundColor: "rgba(6,182,212,0.07)",
     borderWidth: 1,
-    borderColor: "rgba(6,182,212,0.2)",
+    borderColor: "rgba(6,182,212,0.18)",
     marginBottom: 10,
   },
   pitchArenaText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.cyan,
+    flex: 1,
   },
   pitchBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 7,
     backgroundColor: Colors.dark.orange,
     borderRadius: 12,
-    paddingVertical: 12,
+    paddingVertical: 11,
     marginTop: 4,
   },
   pitchBtnDisabled: {

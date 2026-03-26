@@ -24,7 +24,7 @@ const DOMAIN_COLORS: Record<string, string> = {
   Technology: Colors.dark.primaryBlueBright,
   Healthcare: Colors.dark.green,
   Finance: Colors.dark.orange,
-  Education: Colors.dark.violet,
+  Education: Colors.dark.violetLight,
   Agriculture: "#16A34A",
   Design: Colors.dark.cyan,
   default: Colors.dark.violetLight,
@@ -39,8 +39,7 @@ export function ProjectCard({
   onApply,
   compact = false,
 }: ProjectCardProps) {
-  const domainColor =
-    DOMAIN_COLORS[project.domain] ?? DOMAIN_COLORS["default"];
+  const domainColor = DOMAIN_COLORS[project.domain] ?? DOMAIN_COLORS["default"];
   const spotsLeft = project.teamSize - project.currentTeam;
 
   return (
@@ -51,9 +50,9 @@ export function ProjectCard({
         pressed && { opacity: 0.92, transform: [{ scale: 0.99 }] },
       ]}
     >
-      {/* Header Row */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
+      {/* Header Row — badges left, match score right */}
+      <View style={styles.headerRow}>
+        <View style={styles.badgesLeft}>
           <View style={[styles.domainBadge, { borderColor: domainColor }]}>
             <Text style={[styles.domainText, { color: domainColor }]}>
               {project.domain}
@@ -72,7 +71,7 @@ export function ProjectCard({
             </View>
           )}
         </View>
-        {project.matchScore && (
+        {project.matchScore != null && (
           <View style={styles.matchBadge}>
             <Text style={styles.matchText}>{project.matchScore}%</Text>
             <Text style={styles.matchLabel}>match</Text>
@@ -90,25 +89,36 @@ export function ProjectCard({
         </Text>
       )}
 
-      {/* Creator */}
-      <View style={styles.creator}>
+      {/* Creator row — tightly aligned */}
+      <View style={styles.creatorRow}>
         <View style={styles.creatorAvatar}>
           <Text style={styles.creatorInitial}>
             {project.creatorName[0] ?? "?"}
           </Text>
         </View>
-        <Text style={styles.creatorName}>{project.creatorName}</Text>
+        <Text style={styles.creatorName} numberOfLines={1}>
+          {project.creatorName}
+        </Text>
         <Text style={styles.dot}>·</Text>
-        <Text style={styles.createdAt}>
+        <Text style={styles.createdAt} numberOfLines={1}>
           {new Date(project.createdAt).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",
           })}
         </Text>
+        {project.isPaid && (
+          <>
+            <Text style={styles.dot}>·</Text>
+            <Feather name="dollar-sign" size={11} color={Colors.dark.green} />
+            <Text style={[styles.createdAt, { color: Colors.dark.green }]}>
+              {project.salary ?? "Paid"}
+            </Text>
+          </>
+        )}
       </View>
 
       {/* Tags */}
-      <View style={styles.tags}>
+      <View style={styles.tagsRow}>
         {project.tags.slice(0, 3).map((tag) => (
           <View key={tag} style={styles.tag}>
             <Text style={styles.tagText}>{tag}</Text>
@@ -121,7 +131,7 @@ export function ProjectCard({
         <View style={styles.rolesRow}>
           <MaterialCommunityIcons
             name="account-search"
-            size={13}
+            size={12}
             color={Colors.dark.orange}
           />
           <Text style={styles.rolesText} numberOfLines={1}>
@@ -137,58 +147,46 @@ export function ProjectCard({
       <View style={styles.footer}>
         <View style={styles.footerLeft}>
           <View style={styles.stat}>
-            <Feather name="users" size={12} color={Colors.dark.textSecondary} />
+            <Feather name="users" size={11} color={Colors.dark.textMuted} />
             <Text style={styles.statText}>
               {project.currentTeam}/{project.teamSize}
             </Text>
           </View>
-          {project.isPaid && (
-            <View style={styles.stat}>
-              <Feather
-                name="dollar-sign"
-                size={12}
-                color={Colors.dark.green}
-              />
-              <Text style={[styles.statText, { color: Colors.dark.green }]}>
-                {project.salary ?? "Paid"}
-              </Text>
-            </View>
-          )}
           <View style={styles.stat}>
             <MaterialCommunityIcons
               name="lightning-bolt"
-              size={12}
+              size={11}
               color={Colors.dark.violet}
             />
             <Text style={styles.statText}>{project.skillCreditsRequired}cr</Text>
+          </View>
+          <View style={styles.stat}>
+            <Feather name="heart" size={11} color={Colors.dark.textMuted} />
+            <Text style={styles.statText}>
+              {project.likeCount + (isLiked ? 1 : 0)}
+            </Text>
           </View>
         </View>
         <View style={styles.footerActions}>
           <Pressable
             onPress={onLike}
-            style={styles.iconBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Feather
               name="heart"
-              size={16}
+              size={17}
               color={isLiked ? "#EF4444" : Colors.dark.textSecondary}
-              fill={isLiked ? "#EF4444" : "none"}
             />
-            <Text style={styles.likeCount}>
-              {project.likeCount + (isLiked ? 1 : 0)}
-            </Text>
           </Pressable>
           <Pressable
             onPress={onApply}
-            style={[
-              styles.applyBtn,
-              isApplied && styles.applyBtnApplied,
-            ]}
+            style={[styles.applyBtn, isApplied && styles.applyBtnApplied]}
             disabled={isApplied}
           >
-            <Text style={[styles.applyBtnText, isApplied && styles.applyBtnTextApplied]}>
-              {isApplied ? "Applied" : "Apply"}
+            <Text
+              style={[styles.applyBtnText, isApplied && styles.applyBtnTextApplied]}
+            >
+              {isApplied ? "Applied ✓" : "Apply"}
             </Text>
           </Pressable>
         </View>
@@ -207,36 +205,45 @@ const styles = StyleSheet.create({
     borderColor: Colors.dark.cardBorder,
     ...Platform.select({
       ios: {
-        shadowColor: "#1E3A8A",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 8,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.18,
+        shadowRadius: 10,
       },
-      android: { elevation: 3 },
+      android: { elevation: 4 },
+      web: {
+        boxShadow: "0 4px 16px rgba(0,0,0,0.28)",
+      },
     }),
   },
-  header: {
+
+  // Header
+  headerRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 10,
+    gap: 8,
   },
-  headerLeft: {
+  badgesLeft: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     flex: 1,
+    flexWrap: "nowrap",
+    overflow: "hidden",
   },
   domainBadge: {
     borderWidth: 1,
     borderRadius: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 3,
+    flexShrink: 0,
   },
   domainText: {
     fontSize: 10,
     fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
   },
   govBadge: {
     flexDirection: "row",
@@ -246,6 +253,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 3,
+    flexShrink: 0,
   },
   govText: {
     fontSize: 9,
@@ -260,6 +268,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 3,
+    flexShrink: 0,
   },
   forkText: {
     fontSize: 9,
@@ -274,83 +283,101 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderWidth: 1,
     borderColor: "rgba(34,197,94,0.3)",
+    flexShrink: 0,
+    minWidth: 48,
   },
   matchText: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_700Bold",
     color: Colors.dark.green,
     lineHeight: 16,
+    textAlign: "center",
   },
   matchLabel: {
     fontSize: 8,
     color: Colors.dark.green,
     fontFamily: "Inter_500Medium",
     opacity: 0.8,
+    textAlign: "center",
   },
+
+  // Content
   title: {
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: "Inter_700Bold",
     color: Colors.dark.text,
-    lineHeight: 22,
-    marginBottom: 6,
+    lineHeight: 21,
+    marginBottom: 5,
   },
   description: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
     color: Colors.dark.textSecondary,
     lineHeight: 18,
     marginBottom: 10,
   },
-  creator: {
+
+  // Creator row — all items vertically centered
+  creatorRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 5,
     marginBottom: 10,
+    flexWrap: "nowrap",
+    overflow: "hidden",
   },
   creatorAvatar: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 20,
+    height: 20,
+    borderRadius: 6,
     backgroundColor: Colors.dark.primaryBlue,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
   creatorInitial: {
-    fontSize: 10,
+    fontSize: 9,
     fontFamily: "Inter_700Bold",
-    color: Colors.dark.text,
+    color: "#fff",
   },
   creatorName: {
     fontSize: 12,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
+    flexShrink: 1,
   },
   dot: {
     color: Colors.dark.textMuted,
     fontSize: 12,
+    flexShrink: 0,
   },
   createdAt: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
     color: Colors.dark.textMuted,
+    flexShrink: 0,
   },
-  tags: {
+
+  // Tags
+  tagsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 6,
+    gap: 5,
     marginBottom: 8,
   },
   tag: {
     backgroundColor: Colors.dark.backgroundSecondary,
     borderRadius: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 7,
     paddingVertical: 3,
   },
   tagText: {
-    fontSize: 11,
+    fontSize: 10,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
+
+  // Roles
   rolesRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -358,11 +385,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   rolesText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.orange,
     flex: 1,
   },
+
+  // Footer
   footer: {
     flexDirection: "row",
     alignItems: "center",
@@ -370,7 +399,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.dark.separator,
     paddingTop: 10,
-    marginTop: 4,
+    marginTop: 2,
   },
   footerLeft: {
     flexDirection: "row",
@@ -380,36 +409,26 @@ const styles = StyleSheet.create({
   stat: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 3,
   },
   statText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
   footerActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-  },
-  iconBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  likeCount: {
-    fontSize: 12,
-    fontFamily: "Inter_500Medium",
-    color: Colors.dark.textSecondary,
+    gap: 12,
   },
   applyBtn: {
-    backgroundColor: Colors.dark.primaryBlueBright,
+    backgroundColor: Colors.dark.orange,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 6,
   },
   applyBtnApplied: {
-    backgroundColor: "rgba(34,197,94,0.15)",
+    backgroundColor: "rgba(34,197,94,0.12)",
     borderWidth: 1,
     borderColor: Colors.dark.green,
   },

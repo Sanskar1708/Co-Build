@@ -22,6 +22,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "folder", selected: "folder.fill" }} />
         <Label>Projects</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="heatmap">
+        <Icon sf={{ default: "map", selected: "map.fill" }} />
+        <Label>Local</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="ideas">
         <Icon sf={{ default: "lightbulb", selected: "lightbulb.fill" }} />
         <Label>Ideas</Label>
@@ -52,15 +56,15 @@ function ClassicTabLayout() {
         tabBarInactiveTintColor: Colors.dark.tabIcon,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : Colors.dark.background,
-          borderTopWidth: isWeb ? 1 : 0,
+          backgroundColor: isIOS ? "transparent" : Colors.dark.card,
+          borderTopWidth: 1,
           borderTopColor: Colors.dark.separator,
           elevation: 0,
           ...(isWeb ? { height: 84 } : {}),
         },
         tabBarLabelStyle: {
           fontFamily: "Inter_500Medium",
-          fontSize: 10,
+          fontSize: 9,
         },
         tabBarBackground: () =>
           isIOS ? (
@@ -69,14 +73,14 @@ function ClassicTabLayout() {
               tint="dark"
               style={StyleSheet.absoluteFill}
             />
-          ) : isWeb ? (
+          ) : (
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: Colors.dark.background },
+                { backgroundColor: Colors.dark.card, borderTopWidth: 1, borderTopColor: Colors.dark.separator },
               ]}
             />
-          ) : null,
+          ),
       }}
     >
       <Tabs.Screen
@@ -87,7 +91,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="house.fill" tintColor={color} size={22} />
             ) : (
-              <Feather name="home" size={22} color={color} />
+              <Feather name="home" size={20} color={color} />
             ),
         }}
       />
@@ -99,7 +103,23 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="folder.fill" tintColor={color} size={22} />
             ) : (
-              <Feather name="grid" size={22} color={color} />
+              <Feather name="grid" size={20} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="heatmap"
+        options={{
+          title: "Local",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="map.fill" tintColor={color} size={22} />
+            ) : (
+              <MaterialCommunityIcons
+                name="map-marker-radius-outline"
+                size={22}
+                color={color}
+              />
             ),
         }}
       />
@@ -111,7 +131,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="lightbulb.fill" tintColor={color} size={22} />
             ) : (
-              <Feather name="zap" size={22} color={color} />
+              <Feather name="zap" size={20} color={color} />
             ),
         }}
       />
@@ -136,7 +156,7 @@ function ClassicTabLayout() {
             isIOS ? (
               <SymbolView name="person.fill" tintColor={color} size={22} />
             ) : (
-              <Feather name="user" size={22} color={color} />
+              <Feather name="user" size={20} color={color} />
             ),
         }}
       />

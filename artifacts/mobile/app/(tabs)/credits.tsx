@@ -1,5 +1,6 @@
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   View,
@@ -37,41 +38,50 @@ function SkillCreditCard({ item }: { item: SkillCredit }) {
           <Text style={styles.avatarText}>{item.userName[0]}</Text>
         </View>
         <View style={styles.userInfo}>
-          <Text style={styles.userName}>{item.userName}</Text>
+          <Text style={styles.userName} numberOfLines={1}>{item.userName}</Text>
           <View style={styles.ratingRow}>
-            <Feather name="star" size={11} color={Colors.dark.orange} />
+            <Feather name="star" size={10} color={Colors.dark.orange} />
             <Text style={styles.ratingText}>
               {item.rating} · {item.completedTrades} trades
             </Text>
           </View>
         </View>
         <View style={styles.creditsBadge}>
-          <MaterialCommunityIcons
-            name="lightning-bolt"
-            size={14}
-            color={Colors.dark.cyan}
-          />
+          <MaterialCommunityIcons name="lightning-bolt" size={13} color={Colors.dark.cyan} />
           <Text style={styles.creditsValue}>{item.credits}</Text>
         </View>
       </View>
 
-      {/* Exchange */}
-      <View style={styles.exchangeRow}>
-        <View style={styles.exchangeBox}>
+      {/* Exchange Block — fixed height, no clipping */}
+      <View style={styles.exchangeBlock}>
+        {/* Offers */}
+        <View style={styles.exchangeCol}>
           <Text style={styles.exchangeLabel}>Offers</Text>
-          <View style={styles.exchangeSkill}>
-            <Feather name="arrow-up-right" size={12} color={Colors.dark.green} />
-            <Text style={styles.exchangeSkillText}>{item.offerSkill}</Text>
+          <View style={styles.exchangeSkillPill}>
+            <Feather name="arrow-up-right" size={11} color={Colors.dark.green} />
+            <Text style={styles.exchangeSkillText} numberOfLines={2}>
+              {item.offerSkill}
+            </Text>
           </View>
         </View>
-        <View style={styles.exchangeArrow}>
-          <Feather name="repeat" size={16} color={Colors.dark.textMuted} />
+
+        {/* Divider with icon */}
+        <View style={styles.exchangeDivider}>
+          <View style={styles.dividerLine} />
+          <View style={styles.swapIcon}>
+            <Feather name="repeat" size={14} color={Colors.dark.textMuted} />
+          </View>
+          <View style={styles.dividerLine} />
         </View>
-        <View style={[styles.exchangeBox, styles.exchangeBoxRight]}>
-          <Text style={[styles.exchangeLabel, { textAlign: "right" }]}>Wants</Text>
-          <View style={[styles.exchangeSkill, { justifyContent: "flex-end" }]}>
-            <Feather name="arrow-down-left" size={12} color={Colors.dark.orange} />
-            <Text style={styles.exchangeSkillText}>{item.wantSkill}</Text>
+
+        {/* Wants */}
+        <View style={styles.exchangeCol}>
+          <Text style={styles.exchangeLabel}>Wants</Text>
+          <View style={[styles.exchangeSkillPill, styles.exchangeSkillPillWant]}>
+            <Feather name="arrow-down-left" size={11} color={Colors.dark.orange} />
+            <Text style={styles.exchangeSkillText} numberOfLines={2}>
+              {item.wantSkill}
+            </Text>
           </View>
         </View>
       </View>
@@ -89,11 +99,7 @@ function SkillCreditCard({ item }: { item: SkillCredit }) {
           pressed && { opacity: 0.85 },
         ]}
       >
-        <MaterialCommunityIcons
-          name="swap-horizontal"
-          size={15}
-          color="#fff"
-        />
+        <MaterialCommunityIcons name="swap-horizontal" size={15} color="#fff" />
         <Text style={styles.tradeBtnText}>Initiate Trade</Text>
       </Pressable>
     </View>
@@ -125,64 +131,46 @@ export default function CreditsScreen() {
       </View>
 
       {/* My Credits Card */}
-      <View style={styles.myCreditsCard}>
+      <LinearGradient
+        colors={["rgba(6,182,212,0.14)", "rgba(6,182,212,0.04)"]}
+        style={styles.myCreditsCard}
+      >
         <View style={styles.myCreditsLeft}>
-          <MaterialCommunityIcons
-            name="lightning-bolt"
-            size={28}
-            color={Colors.dark.cyan}
-          />
+          <MaterialCommunityIcons name="lightning-bolt" size={28} color={Colors.dark.cyan} />
           <View>
             <Text style={styles.myCreditsValue}>{myCredits}</Text>
             <Text style={styles.myCreditsLabel}>Your Skill Credits</Text>
           </View>
         </View>
-        <View style={styles.myCreditsRight}>
-          <Pressable
-            style={styles.earnBtn}
-            onPress={() =>
-              Alert.alert(
-                "Earn Credits",
-                "Complete a skill trade or help a team to earn Skill Credits."
-              )
-            }
-          >
-            <Text style={styles.earnBtnText}>Earn More</Text>
-          </Pressable>
-        </View>
-      </View>
+        <Pressable
+          style={styles.earnBtn}
+          onPress={() =>
+            Alert.alert("Earn Credits", "Complete a skill trade or help a team to earn Skill Credits.")
+          }
+        >
+          <Text style={styles.earnBtnText}>Earn More</Text>
+        </Pressable>
+      </LinearGradient>
 
       {/* How It Works */}
       <View style={styles.howItWorks}>
         <View style={styles.howStep}>
           <View style={[styles.howIcon, { backgroundColor: "rgba(37,99,235,0.12)" }]}>
-            <MaterialCommunityIcons
-              name="account-check-outline"
-              size={18}
-              color={Colors.dark.primaryBlueBright}
-            />
+            <MaterialCommunityIcons name="account-check-outline" size={16} color={Colors.dark.primaryBlueBright} />
           </View>
-          <Text style={styles.howText}>Offer your skill</Text>
+          <Text style={styles.howText}>Offer skill</Text>
         </View>
-        <Feather name="arrow-right" size={14} color={Colors.dark.textMuted} />
+        <Feather name="arrow-right" size={12} color={Colors.dark.textMuted} />
         <View style={styles.howStep}>
           <View style={[styles.howIcon, { backgroundColor: "rgba(6,182,212,0.12)" }]}>
-            <MaterialCommunityIcons
-              name="swap-horizontal"
-              size={18}
-              color={Colors.dark.cyan}
-            />
+            <MaterialCommunityIcons name="swap-horizontal" size={16} color={Colors.dark.cyan} />
           </View>
           <Text style={styles.howText}>Trade credits</Text>
         </View>
-        <Feather name="arrow-right" size={14} color={Colors.dark.textMuted} />
+        <Feather name="arrow-right" size={12} color={Colors.dark.textMuted} />
         <View style={styles.howStep}>
           <View style={[styles.howIcon, { backgroundColor: "rgba(34,197,94,0.12)" }]}>
-            <MaterialCommunityIcons
-              name="briefcase-check-outline"
-              size={18}
-              color={Colors.dark.green}
-            />
+            <MaterialCommunityIcons name="briefcase-check-outline" size={16} color={Colors.dark.green} />
           </View>
           <Text style={styles.howText}>Get help back</Text>
         </View>
@@ -201,17 +189,9 @@ export default function CreditsScreen() {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setActiveCategory(item);
             }}
-            style={[
-              styles.categoryPill,
-              activeCategory === item && styles.categoryPillActive,
-            ]}
+            style={[styles.categoryPill, activeCategory === item && styles.categoryPillActive]}
           >
-            <Text
-              style={[
-                styles.categoryText,
-                activeCategory === item && styles.categoryTextActive,
-              ]}
-            >
+            <Text style={[styles.categoryText, activeCategory === item && styles.categoryTextActive]}>
               {item}
             </Text>
           </Pressable>
@@ -230,11 +210,7 @@ export default function CreditsScreen() {
         scrollEnabled={!!filtered.length}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <MaterialCommunityIcons
-              name="lightning-bolt-outline"
-              size={40}
-              color={Colors.dark.textMuted}
-            />
+            <MaterialCommunityIcons name="lightning-bolt-outline" size={40} color={Colors.dark.textMuted} />
             <Text style={styles.emptyTitle}>No trades available</Text>
           </View>
         }
@@ -245,14 +221,8 @@ export default function CreditsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.dark.background,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-  },
+  container: { flex: 1, backgroundColor: Colors.dark.background },
+  header: { paddingHorizontal: 20, paddingBottom: 12 },
   title: {
     fontSize: 26,
     fontFamily: "Inter_700Bold",
@@ -264,12 +234,12 @@ const styles = StyleSheet.create({
     color: Colors.dark.textSecondary,
     marginTop: 2,
   },
+
   myCreditsCard: {
     marginHorizontal: 20,
     marginBottom: 14,
-    padding: 18,
+    padding: 16,
     borderRadius: 18,
-    backgroundColor: "rgba(6,182,212,0.07)",
     borderWidth: 1,
     borderColor: "rgba(6,182,212,0.25)",
     flexDirection: "row",
@@ -279,20 +249,19 @@ const styles = StyleSheet.create({
   myCreditsLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 12,
   },
   myCreditsValue: {
-    fontSize: 32,
+    fontSize: 28,
     fontFamily: "Inter_700Bold",
     color: Colors.dark.cyan,
-    lineHeight: 36,
+    lineHeight: 32,
   },
   myCreditsLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
-  myCreditsRight: {},
   earnBtn: {
     backgroundColor: Colors.dark.cyan,
     borderRadius: 10,
@@ -304,11 +273,12 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     color: Colors.dark.background,
   },
+
   howItWorks: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
+    gap: 8,
     marginHorizontal: 20,
     marginBottom: 16,
     padding: 14,
@@ -317,27 +287,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.dark.cardBorder,
   },
-  howStep: {
-    alignItems: "center",
-    gap: 5,
-  },
+  howStep: { alignItems: "center", gap: 5 },
   howIcon: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
   howText: {
-    fontSize: 10,
+    fontSize: 9,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
     textAlign: "center",
   },
+
   categoriesContainer: {
     paddingHorizontal: 20,
     paddingBottom: 12,
-    gap: 8,
   },
   categoryPill: {
     paddingHorizontal: 14,
@@ -357,65 +324,61 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
-  categoryTextActive: {
-    color: Colors.dark.background,
-  },
+  categoryTextActive: { color: Colors.dark.background },
+
   listContent: {
     paddingHorizontal: 20,
     gap: 12,
   },
-  empty: {
-    alignItems: "center",
-    paddingTop: 60,
-    gap: 12,
-  },
+  empty: { alignItems: "center", paddingTop: 60, gap: 12 },
   emptyTitle: {
     fontSize: 16,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
   },
+
+  // Trade card
   tradeCard: {
     backgroundColor: Colors.dark.card,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
     borderColor: Colors.dark.cardBorder,
-    gap: 10,
+    gap: 12,
   },
   userRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 11,
     backgroundColor: Colors.dark.primaryBlue,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
   avatarText: {
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: "Inter_700Bold",
     color: "#fff",
   },
-  userInfo: {
-    flex: 1,
-  },
+  userInfo: { flex: 1, overflow: "hidden" },
   userName: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_600SemiBold",
     color: Colors.dark.text,
   },
   ratingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 3,
     marginTop: 2,
   },
   ratingText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
     color: Colors.dark.textSecondary,
   },
@@ -425,52 +388,81 @@ const styles = StyleSheet.create({
     gap: 3,
     backgroundColor: "rgba(6,182,212,0.12)",
     borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
     borderWidth: 1,
     borderColor: "rgba(6,182,212,0.25)",
+    flexShrink: 0,
   },
   creditsValue: {
-    fontSize: 16,
+    fontSize: 14,
     fontFamily: "Inter_700Bold",
     color: Colors.dark.cyan,
   },
-  exchangeRow: {
+
+  // Exchange block — 3 columns with fixed alignment
+  exchangeBlock: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+    alignItems: "stretch",
     backgroundColor: Colors.dark.backgroundSecondary,
     borderRadius: 12,
-    padding: 12,
+    overflow: "hidden",
   },
-  exchangeBox: {
+  exchangeCol: {
     flex: 1,
-  },
-  exchangeBoxRight: {
-    alignItems: "flex-end",
+    padding: 10,
+    gap: 6,
   },
   exchangeLabel: {
-    fontSize: 10,
-    fontFamily: "Inter_500Medium",
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
     color: Colors.dark.textMuted,
-    marginBottom: 4,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
-  exchangeSkill: {
+  exchangeSkillPill: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: 4,
+    backgroundColor: "rgba(34,197,94,0.10)",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    flex: 1,
+  },
+  exchangeSkillPillWant: {
+    backgroundColor: "rgba(249,115,22,0.10)",
   },
   exchangeSkillText: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Inter_600SemiBold",
     color: Colors.dark.text,
+    flex: 1,
+    lineHeight: 16,
   },
-  exchangeArrow: {
+  exchangeDivider: {
+    width: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    gap: 4,
+  },
+  dividerLine: {
+    width: 1,
+    flex: 1,
+    backgroundColor: Colors.dark.separator,
+  },
+  swapIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: Colors.dark.backgroundTertiary,
     alignItems: "center",
     justifyContent: "center",
   },
+
   tradeDesc: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
     color: Colors.dark.textSecondary,
     lineHeight: 18,

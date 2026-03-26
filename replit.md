@@ -109,6 +109,7 @@ Cobuild — a premium dark-themed mobile app (Expo React Native) for professiona
 - `app/(tabs)/profile.tsx` — Profile, notifications, achievements
 - `app/project/[id].tsx` — Project detail: one-click apply, IP protection, fork
 - `app/idea/[id].tsx` — Idea detail with Pitch Arena submission
+- `app/(tabs)/heatmap.tsx` — Local Innovation Clusters heatmap (map nodes, meetups, trending domains, top groups)
 
 **Features:**
 - AI-powered project matching, Pitch Arena (AI assigns best team), Skill Credits exchange

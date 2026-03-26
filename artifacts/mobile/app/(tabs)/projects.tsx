@@ -256,17 +256,20 @@ const styles = StyleSheet.create({
   },
   filtersContainer: {
     paddingHorizontal: 20,
-    paddingBottom: 8,
-    gap: 8,
+    paddingBottom: 10,
+    alignItems: "center",
   },
   filterPill: {
     paddingHorizontal: 16,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: Colors.dark.backgroundSecondary,
+    backgroundColor: Colors.dark.card,
     borderWidth: 1,
     borderColor: Colors.dark.cardBorder,
     marginRight: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    minWidth: 60,
   },
   filterPillActive: {
     backgroundColor: Colors.dark.primaryBlueBright,
@@ -276,6 +279,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textSecondary,
+    textAlign: "center",
   },
   filterPillTextActive: {
     color: "#fff",
@@ -283,16 +287,18 @@ const styles = StyleSheet.create({
   domainContainer: {
     paddingHorizontal: 20,
     paddingBottom: 12,
-    gap: 8,
+    alignItems: "center",
   },
   domainPill: {
     paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: Colors.dark.backgroundTertiary,
+    backgroundColor: Colors.dark.backgroundSecondary,
     borderWidth: 1,
     borderColor: "transparent",
     marginRight: 8,
+    alignItems: "center",
+    justifyContent: "center",
   },
   domainPillActive: {
     borderColor: Colors.dark.violet,
@@ -302,6 +308,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textMuted,
+    textAlign: "center",
   },
   domainPillTextActive: {
     color: Colors.dark.violetLight,

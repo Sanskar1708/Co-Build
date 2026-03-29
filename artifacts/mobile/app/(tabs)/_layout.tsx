@@ -12,6 +12,9 @@ import { useTheme } from "@/context/ThemeContext";
 import { FAB } from "@/components/FAB";
 import { OnboardingTour } from "@/components/OnboardingTour";
 
+// Brainstorm and Local/Heatmap are accessible from the Home quick-access grid.
+// The tab bar shows only the 5 core screens to stay clean and uncluttered.
+
 function NativeTabLayout() {
   const { unreadCount } = useApp();
   return (
@@ -25,10 +28,6 @@ function NativeTabLayout() {
           <Icon sf={{ default: "folder", selected: "folder.fill" }} />
           <Label>Projects</Label>
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="heatmap">
-          <Icon sf={{ default: "map", selected: "map.fill" }} />
-          <Label>Local</Label>
-        </NativeTabs.Trigger>
         <NativeTabs.Trigger name="ideas">
           <Icon sf={{ default: "lightbulb", selected: "lightbulb.fill" }} />
           <Label>Ideas</Label>
@@ -37,14 +36,19 @@ function NativeTabLayout() {
           <Icon sf={{ default: "bolt", selected: "bolt.fill" }} />
           <Label>Credits</Label>
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="brainstorm">
-          <Icon sf={{ default: "brain", selected: "brain" }} />
-          <Label>Brainstorm</Label>
-        </NativeTabs.Trigger>
         <NativeTabs.Trigger name="profile">
           <Icon sf={{ default: "person", selected: "person.fill" }} />
           <Label>Profile</Label>
           {unreadCount > 0 && <Badge>{unreadCount}</Badge>}
+        </NativeTabs.Trigger>
+        {/* Hidden screens — navigable but not shown in tab bar */}
+        <NativeTabs.Trigger name="heatmap" style={{ display: "none" }}>
+          <Icon sf={{ default: "map", selected: "map.fill" }} />
+          <Label>Local</Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="brainstorm" style={{ display: "none" }}>
+          <Icon sf={{ default: "brain", selected: "brain" }} />
+          <Label>Brainstorm</Label>
         </NativeTabs.Trigger>
       </NativeTabs>
       <FAB />
@@ -76,7 +80,7 @@ function ClassicTabLayout() {
           },
           tabBarLabelStyle: {
             fontFamily: "Inter_500Medium",
-            fontSize: 9,
+            fontSize: 10,
           },
           tabBarBackground: () =>
             isIOS ? (
@@ -120,22 +124,6 @@ function ClassicTabLayout() {
           }}
         />
         <Tabs.Screen
-          name="heatmap"
-          options={{
-            title: "Local",
-            tabBarIcon: ({ color }) =>
-              isIOS ? (
-                <SymbolView name="map.fill" tintColor={color} size={22} />
-              ) : (
-                <MaterialCommunityIcons
-                  name="map-marker-radius-outline"
-                  size={22}
-                  color={color}
-                />
-              ),
-          }}
-        />
-        <Tabs.Screen
           name="ideas"
           options={{
             title: "Ideas",
@@ -160,18 +148,6 @@ function ClassicTabLayout() {
           }}
         />
         <Tabs.Screen
-          name="brainstorm"
-          options={{
-            title: "Brainstorm",
-            tabBarIcon: ({ color }) =>
-              isIOS ? (
-                <SymbolView name="brain" tintColor={color} size={22} />
-              ) : (
-                <MaterialCommunityIcons name="head-lightbulb-outline" size={22} color={color} />
-              ),
-          }}
-        />
-        <Tabs.Screen
           name="profile"
           options={{
             title: "Profile",
@@ -183,6 +159,15 @@ function ClassicTabLayout() {
                 <Feather name="user" size={20} color={color} />
               ),
           }}
+        />
+        {/* Hidden — accessible via navigation but not shown in tab bar */}
+        <Tabs.Screen
+          name="heatmap"
+          options={{ href: null, title: "Local" }}
+        />
+        <Tabs.Screen
+          name="brainstorm"
+          options={{ href: null, title: "Brainstorm" }}
         />
       </Tabs>
       <FAB />

@@ -1,0 +1,27 @@
+Role: Senior Front-End Architect & UX Interactive Designer Objective: Overhaul the existing "Cobuild" React/Front-end prototype. The primary goals are to implement a highly professional, investor-ready UI with full Light/Dark mode toggling, and to achieve 100% button interactivity. No button should be unclickable; every interaction must have a resultant state, modal, or screen transition.
+Reference the provided "UI/UX Color Scheme Design" and "Prototype Needs" documents to guide the aesthetic, but strictly follow the interaction requirements below.
+1. UI/UX Overhaul: Professionalism & Theming (Light/Dark Mode)
+The current dark aesthetic feels unrefined. We need a premium, scalable design system.
+    • Theme Engine: Implement a robust Light/Dark mode toggle (place the toggle in the top header/profile section).
+    • Professional Dark Mode: Ditch harsh blacks. Use a sophisticated deep slate/navy palette. Background: #0F172A, Surface/Cards: #1E293B, Borders: #334155. Primary interactive color: Professional Indigo (#6366F1) or Teal (#14B8A6).
+    • Professional Light Mode: Background: #F8FAFC, Surface/Cards: #FFFFFF, Borders: #E2E8F0. Primary text: #0F172A. Keep the primary interactive colors (Indigo/Teal) consistent but ensure high contrast.
+    • Typography & Shadows: Use a clean, geometric sans-serif (like Inter or Roboto). Apply soft, elevated drop shadows to cards in Light Mode, and subtle inner borders in Dark Mode to create depth without looking "game-like."
+2. Global Features & Navigation
+    • First-Time User Onboarding Guide: Implement an interactive "Tour" overlay when the app first loads. It should dim the background and highlight 3-4 key areas (Idea Tank, Skill Credits, Heatmap) with a "Next" button, ending with "Get Started."
+    • Community Chat Floating Button: The bottom tab navigator is full. Add a Floating Action Button (FAB) in the bottom-right corner of the screen (above the bottom nav) with a recognizable "Chat" or "Community" icon. Clicking it should open a slide-up "Global Community Chat" modal.
+3. Screen-by-Screen Interactivity Fixes
+A. Homepage Screen
+    • Brainstorm Button: Alter the logic. Clicking this must no longer be a dead end; it must navigate to a dedicated "Brainstorming Canvas" screen showing a blank board or a list of ongoing discussion threads.
+    • Project Application Flow: When a user clicks "Apply" on any recommended project or role, trigger a state change. The button should change to a green "Applied" state with a checkmark icon, and a brief toast notification ("Application sent successfully!") should appear.
+B. Local / Heatmap Screen
+    • Actual Map Integration: Replace the static heatmap graphic with an actual interactive map component (e.g., using a library like Leaflet or a styled Google Maps embed if possible, or a highly detailed SVG map). Overlay the project density "hotspots" dynamically on top of this map.
+    • City Connection Logic: The "Connect with [City] Innovators" element must be clickable. Route it to a new screen or full-page modal titled "[City] Network," displaying a list of dummy user profiles based in that area.
+    • Active Local Meetups: Make each city's meetup button clickable. On click, open a detailed modal showing "Upcoming Events," "Location," and an "RSVP" button.
+    • Top Local Groups: Add a explicit "View More" button to each group element. Clicking it must open a pop-up showing the group's description, member count, and a "Join Group" call-to-action.
+C. Idea Tank Screen
+    • Pitch/Submit Logic: The "Submit to arena" and "Pitch your solution" buttons must work. On click, open a comprehensive "Submit Pitch" form modal. The form should include fields for "Pitch Title," "Summary," and "Attach File," along with a "Submit" button that triggers a success animation.
+D. Skill Credits Screen
+    • Earn More Logic: The "Earn More" button must navigate to a new "Earning Guide" screen or slide-out drawer detailing 3-4 bulleted ways to earn credits (e.g., "Complete a mentor session," "Review a PR").
+    • Initiate Trade Flow: When "Initiate Trade" is clicked, change the button state to a disabled "Request Pending..." state, and show a success toast ("Trade request sent to [User]").
+    • Expanded User Info: Add a small "View Profile" or "More Info" icon (like an 'i' in a circle) next to each person's name on the trade cards. Clicking it should open a modal displaying their full skills, past projects, and average rating.
+Execution Mandate: Do not leave any of these features as "coming soon" or static placeholders. If a screen is requested, build the dummy UI for that screen so the prototype is 100% explorable for a demonstration.

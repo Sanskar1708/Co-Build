@@ -1,0 +1,88 @@
+ For the application, my professor has put major significance into the
+
+patching of distinct elements into the background so that the element
+
+is more easily able to see and differentiable from the background. My
+
+professor has also said that sometimes in some areas, the user’s
+
+eyes are getting slighly strained in orfer to make it out from the
+
+elements. So look into this and make the proper UI changes
+
+
+In the home screen,
+
+remove the showcasing non working element about the (Active Project,
+
+Skill Credits and Team Formed)
+
+And Lightly make the
+
+button of quick access bigger as the bottom
+
+
+I want to now make
+
+the entire application less concentrated/cluttered in some areas and
+
+make it more minimalist for example, in the home screen, under
+
+recommended for you section, there is the project’s simplified
+
+smaller rectangular element. In that element, I want to change what is
+
+shown in the preview smaller rectangular element and whats shown in
+
+its actual enlarged screen clicked into it. So in the preview element
+
+of the project (both in the home screen and in the project screen as
+
+well) make it have less information like the description, and all the
+
+required info in its enlarged info screen that opens when clicked on
+
+it. Similarly make similar types of changes in the preview element of
+
+the project to make the main forefront screen look less cluttered, and
+
+look more minimalist. But do keep the very short info in the
+
+preview element that the user wants to see early only without
+
+clicking on the preview screen element to get redirected into the
+
+enlarged info screen.
+
+I want to have all
+
+the info related to the project in the project’s enlarged
+
+information screen.
+
+
+In the Idea tank
+
+screen, The elements of for the new ideas aren’t clickable. It
+
+should be like how the project screen is. The elements are that is
+
+shown now in the Idea tank screen should be the preview smaller
+
+element for the idea, and should be clickable to see each and every
+
+information regarding the Idea when clicked into its enlarged more
+
+information screen. So right now, the preview screen has the “Submit
+
+to Arena” button on itself. I want to have the button on itself
+
+as well as in its enlarged more info screen and I can be able to use
+
+the functionality of the submit to arena button from both the preview
+
+element and enlarged more info screen as well screen. Do the same
+
+work for making the element looking more minimalistic and less
+
+concentrated for the Idea tank. 

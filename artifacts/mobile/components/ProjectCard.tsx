@@ -37,24 +37,21 @@ export function ProjectCard({
   isLiked,
   isApplied,
   onApply,
-  compact = false,
 }: ProjectCardProps) {
   const { theme } = useTheme();
   const domainColor = DOMAIN_ACCENT[project.domain] ?? DOMAIN_ACCENT.default;
+  const spotsLeft = project.teamSize - project.currentTeam;
 
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        {
-          backgroundColor: theme.card,
-          borderColor: theme.cardBorder,
-        },
+        { backgroundColor: theme.card, borderColor: theme.cardBorder },
         pressed && { opacity: 0.93, transform: [{ scale: 0.99 }] },
       ]}
     >
-      {/* Header Row */}
+      {/* Header: domain badge + optional flags + match score */}
       <View style={styles.headerRow}>
         <View style={styles.badgesLeft}>
           <View style={[styles.domainBadge, { borderColor: domainColor }]}>
@@ -66,10 +63,10 @@ export function ProjectCard({
               <Text style={[styles.govText, { color: theme.orange }]}>Gov</Text>
             </View>
           )}
-          {project.isForked && (
-            <View style={[styles.forkBadge, { backgroundColor: `${theme.cyan}12` }]}>
-              <Feather name="git-branch" size={9} color={theme.cyan} />
-              <Text style={[styles.forkText, { color: theme.cyan }]}>Forked</Text>
+          {project.isPaid && (
+            <View style={[styles.paidBadge, { backgroundColor: `${theme.green}12` }]}>
+              <Feather name="dollar-sign" size={9} color={theme.green} />
+              <Text style={[styles.paidText, { color: theme.green }]}>Paid</Text>
             </View>
           )}
         </View>
@@ -85,13 +82,8 @@ export function ProjectCard({
       <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
         {project.title}
       </Text>
-      {!compact && (
-        <Text style={[styles.description, { color: theme.textSecondary }]} numberOfLines={2}>
-          {project.description}
-        </Text>
-      )}
 
-      {/* Creator Row */}
+      {/* Creator row — compact */}
       <View style={styles.creatorRow}>
         <View style={[styles.creatorAvatar, { backgroundColor: theme.primary }]}>
           <Text style={styles.creatorInitial}>{project.creatorName[0] ?? "?"}</Text>
@@ -99,64 +91,33 @@ export function ProjectCard({
         <Text style={[styles.creatorName, { color: theme.textSecondary }]} numberOfLines={1}>
           {project.creatorName}
         </Text>
-        <Text style={[styles.dot, { color: theme.textMuted }]}>·</Text>
-        <Text style={[styles.createdAt, { color: theme.textMuted }]} numberOfLines={1}>
-          {new Date(project.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-        </Text>
-        {project.isPaid && (
+        {project.rolesNeeded.length > 0 && (
           <>
-            <Text style={[styles.dot, { color: theme.textMuted }]}>·</Text>
-            <Feather name="dollar-sign" size={11} color={theme.green} />
-            <Text style={[styles.createdAt, { color: theme.green }]}>{project.salary ?? "Paid"}</Text>
+            <Text style={[styles.sep, { color: theme.textMuted }]}>·</Text>
+            <MaterialCommunityIcons name="account-search" size={11} color={theme.orange} />
+            <Text style={[styles.roleHint, { color: theme.orange }]} numberOfLines={1}>
+              {project.rolesNeeded[0]}{project.rolesNeeded.length > 1 ? ` +${project.rolesNeeded.length - 1}` : ""}
+            </Text>
           </>
         )}
       </View>
 
-      {/* Tags */}
-      <View style={styles.tagsRow}>
-        {project.tags.slice(0, 3).map((tag) => (
-          <View key={tag} style={[styles.tag, { backgroundColor: theme.backgroundSecondary }]}>
-            <Text style={[styles.tagText, { color: theme.textSecondary }]}>{tag}</Text>
-          </View>
-        ))}
-      </View>
-
-      {/* Roles Needed */}
-      {project.rolesNeeded.length > 0 && (
-        <View style={styles.rolesRow}>
-          <MaterialCommunityIcons name="account-search" size={12} color={theme.orange} />
-          <Text style={[styles.rolesText, { color: theme.orange }]} numberOfLines={1}>
-            {project.rolesNeeded.slice(0, 2).join(" · ")}
-            {project.rolesNeeded.length > 2 ? ` +${project.rolesNeeded.length - 2}` : ""}
-          </Text>
-        </View>
-      )}
-
-      {/* Footer */}
+      {/* Footer: slots, credits, like, apply */}
       <View style={[styles.footer, { borderTopColor: theme.separator }]}>
         <View style={styles.footerLeft}>
           <View style={styles.stat}>
             <Feather name="users" size={11} color={theme.textMuted} />
             <Text style={[styles.statText, { color: theme.textSecondary }]}>
-              {project.currentTeam}/{project.teamSize}
+              {spotsLeft > 0 ? `${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left` : "Full"}
             </Text>
           </View>
           <View style={styles.stat}>
             <MaterialCommunityIcons name="lightning-bolt" size={11} color={theme.teal} />
             <Text style={[styles.statText, { color: theme.textSecondary }]}>{project.skillCreditsRequired}cr</Text>
           </View>
-          <View style={styles.stat}>
-            <Feather name="heart" size={11} color={theme.textMuted} />
-            <Text style={[styles.statText, { color: theme.textSecondary }]}>
-              {project.likeCount + (isLiked ? 1 : 0)}
-            </Text>
-          </View>
         </View>
-        <View style={styles.footerActions}>
-          <Pressable
-            onPress={onLike}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
+        <View style={styles.footerRight}>
+          <Pressable onPress={onLike} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Feather name="heart" size={17} color={isLiked ? "#EF4444" : theme.textSecondary} />
           </Pressable>
           <Pressable
@@ -170,10 +131,7 @@ export function ProjectCard({
             ]}
           >
             {isApplied && <Feather name="check" size={11} color={theme.green} />}
-            <Text style={[
-              styles.applyBtnText,
-              { color: isApplied ? theme.green : "#fff" },
-            ]}>
+            <Text style={[styles.applyBtnText, { color: isApplied ? theme.green : "#fff" }]}>
               {isApplied ? "Applied" : "Apply"}
             </Text>
           </Pressable>
@@ -190,7 +148,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     ...Platform.select({
-      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 8 },
       android: { elevation: 2 },
       web: { boxShadow: "0 2px 12px rgba(0,0,0,0.08)" },
     }),
@@ -199,60 +157,31 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center",
     justifyContent: "space-between", marginBottom: 10, gap: 8,
   },
-  badgesLeft: {
-    flexDirection: "row", alignItems: "center", gap: 6,
-    flex: 1, flexWrap: "nowrap", overflow: "hidden",
-  },
+  badgesLeft: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1, flexWrap: "nowrap" },
   domainBadge: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3, flexShrink: 0 },
   domainText: { fontSize: 10, fontFamily: "Inter_600SemiBold" },
-  govBadge: {
-    flexDirection: "row", alignItems: "center", gap: 3,
-    borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, flexShrink: 0,
-  },
+  govBadge: { flexDirection: "row", alignItems: "center", gap: 3, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, flexShrink: 0 },
   govText: { fontSize: 9, fontFamily: "Inter_600SemiBold" },
-  forkBadge: {
-    flexDirection: "row", alignItems: "center", gap: 3,
-    borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, flexShrink: 0,
-  },
-  forkText: { fontSize: 9, fontFamily: "Inter_600SemiBold" },
-  matchBadge: {
-    alignItems: "center", borderRadius: 8,
-    paddingHorizontal: 8, paddingVertical: 4,
-    borderWidth: 1, flexShrink: 0, minWidth: 48,
-  },
+  paidBadge: { flexDirection: "row", alignItems: "center", gap: 3, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, flexShrink: 0 },
+  paidText: { fontSize: 9, fontFamily: "Inter_600SemiBold" },
+  matchBadge: { alignItems: "center", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, flexShrink: 0, minWidth: 48 },
   matchText: { fontSize: 13, fontFamily: "Inter_700Bold", lineHeight: 16, textAlign: "center" },
   matchLabel: { fontSize: 8, fontFamily: "Inter_500Medium", opacity: 0.8, textAlign: "center" },
-  title: { fontSize: 15, fontFamily: "Inter_700Bold", lineHeight: 21, marginBottom: 5 },
-  description: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18, marginBottom: 10 },
-  creatorRow: {
-    flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 10,
-    flexWrap: "nowrap", overflow: "hidden",
-  },
-  creatorAvatar: {
-    width: 20, height: 20, borderRadius: 6,
-    alignItems: "center", justifyContent: "center", flexShrink: 0,
-  },
+  title: { fontSize: 15, fontFamily: "Inter_700Bold", lineHeight: 21, marginBottom: 8 },
+  creatorRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 12, flexWrap: "nowrap", overflow: "hidden" },
+  creatorAvatar: { width: 20, height: 20, borderRadius: 6, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   creatorInitial: { fontSize: 9, fontFamily: "Inter_700Bold", color: "#fff" },
   creatorName: { fontSize: 12, fontFamily: "Inter_500Medium", flexShrink: 1 },
-  dot: { fontSize: 12, flexShrink: 0 },
-  createdAt: { fontSize: 11, fontFamily: "Inter_400Regular", flexShrink: 0 },
-  tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 8 },
-  tag: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
-  tagText: { fontSize: 10, fontFamily: "Inter_500Medium" },
-  rolesRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 10 },
-  rolesText: { fontSize: 11, fontFamily: "Inter_500Medium", flex: 1 },
+  sep: { fontSize: 12, flexShrink: 0 },
+  roleHint: { fontSize: 11, fontFamily: "Inter_500Medium", flexShrink: 1 },
   footer: {
-    flexDirection: "row", alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     borderTopWidth: 1, paddingTop: 10, marginTop: 2,
   },
   footerLeft: { flexDirection: "row", gap: 12, alignItems: "center" },
+  footerRight: { flexDirection: "row", alignItems: "center", gap: 12 },
   stat: { flexDirection: "row", alignItems: "center", gap: 3 },
   statText: { fontSize: 11, fontFamily: "Inter_500Medium" },
-  footerActions: { flexDirection: "row", alignItems: "center", gap: 12 },
-  applyBtn: {
-    flexDirection: "row", alignItems: "center", gap: 4,
-    borderRadius: 8, paddingHorizontal: 14, paddingVertical: 7,
-  },
+  applyBtn: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 7 },
   applyBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
 });

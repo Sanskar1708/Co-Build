@@ -76,11 +76,6 @@ export default function HomeScreen() {
   const unread = notifications.filter((n) => !n.read).length;
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
-  const FEATURED_STATS = [
-    { label: "Active Projects", value: "2.4K+", color: theme.primary },
-    { label: "Skill Credits", value: "₹18L+", color: theme.teal },
-    { label: "Teams Formed", value: "890+", color: theme.green },
-  ];
 
   return (
     <ScrollView
@@ -180,20 +175,10 @@ export default function HomeScreen() {
             ]}
           >
             <LinearGradient colors={action.gradient} style={styles.quickIconBg}>
-              <MaterialCommunityIcons name={action.icon} size={22} color={action.color} />
+              <MaterialCommunityIcons name={action.icon} size={28} color={action.color} />
             </LinearGradient>
             <Text style={[styles.quickLabel, { color: action.color }]}>{action.label}</Text>
           </Pressable>
-        ))}
-      </View>
-
-      {/* Platform Stats */}
-      <View style={styles.statsRow}>
-        {FEATURED_STATS.map((stat) => (
-          <View key={stat.label} style={[styles.statCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-            <Text style={[styles.statValue, { color: stat.color }]}>{stat.value}</Text>
-            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{stat.label}</Text>
-          </View>
         ))}
       </View>
 
@@ -310,12 +295,12 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontFamily: "Inter_700Bold" },
   seeAll: { fontSize: 13, fontFamily: "Inter_500Medium" },
   quickBar: {
-    flexDirection: "row", paddingHorizontal: 16,
-    marginBottom: 22, justifyContent: "space-between",
+    flexDirection: "row", paddingHorizontal: 12,
+    marginBottom: 26, justifyContent: "space-between",
   },
-  quickItem: { alignItems: "center", gap: 6, flex: 1 },
-  quickIconBg: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  quickLabel: { fontSize: 10, fontFamily: "Inter_600SemiBold", textAlign: "center" },
+  quickItem: { alignItems: "center", gap: 7, flex: 1 },
+  quickIconBg: { width: 62, height: 62, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  quickLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold", textAlign: "center" },
   statsRow: { flexDirection: "row", paddingHorizontal: 20, gap: 10, marginBottom: 24 },
   statCard: {
     flex: 1, borderRadius: 14, paddingVertical: 12,

@@ -367,42 +367,24 @@ function IdeaCard({
       <Text style={[styles.ideaTitle, { color: theme.text }]}>{item.title}</Text>
       <Text style={[styles.ideaOrg, { color: theme.primary }]} numberOfLines={1}>{item.organization}</Text>
 
-      {/* Description preview */}
-      <Text style={[styles.ideaDesc, { color: theme.textSecondary }]} numberOfLines={2}>
-        {item.description}
-      </Text>
-
-      {/* "Tap to read more" hint */}
-      <View style={styles.tapHint}>
-        <Feather name="maximize-2" size={10} color={theme.textMuted} />
-        <Text style={[styles.tapHintText, { color: theme.textMuted }]}>Tap for full problem statement & analysis</Text>
-      </View>
-
-      {/* Tags */}
-      <View style={styles.tags}>
-        {item.tags.slice(0, 3).map((tag) => (
-          <View key={tag} style={[styles.tag, { backgroundColor: theme.backgroundSecondary, borderColor: theme.cardBorder }]}>
-            <Text style={[styles.tagText, { color: theme.textSecondary }]}>{tag}</Text>
-          </View>
-        ))}
-      </View>
-
-      {/* Stats */}
+      {/* Key info row — reward + deadline only */}
       <View style={styles.ideaStats}>
         <View style={styles.ideaStat}>
           <MaterialCommunityIcons name="trophy-outline" size={12} color={theme.green} />
           <Text style={[styles.ideaStatText, { color: theme.green }]}>{item.reward}</Text>
         </View>
         <View style={styles.ideaStat}>
-          <Feather name="users" size={11} color={theme.textSecondary} />
-          <Text style={[styles.ideaStatText, { color: theme.textSecondary }]}>{item.pitchCount} pitches</Text>
-        </View>
-        <View style={styles.ideaStat}>
-          <Feather name="clock" size={11} color={daysLeft < 7 ? theme.danger : theme.textSecondary} />
-          <Text style={[styles.ideaStatText, { color: daysLeft < 7 ? theme.danger : theme.textSecondary }]}>
+          <Feather name="clock" size={11} color={daysLeft < 7 ? theme.danger : theme.textMuted} />
+          <Text style={[styles.ideaStatText, { color: daysLeft < 7 ? theme.danger : theme.textMuted }]}>
             {daysLeft}d left
           </Text>
         </View>
+      </View>
+
+      {/* Tap hint */}
+      <View style={styles.tapHint}>
+        <Feather name="maximize-2" size={10} color={theme.textMuted} />
+        <Text style={[styles.tapHintText, { color: theme.textMuted }]}>Tap for full details & analysis</Text>
       </View>
 
       {/* Divider */}

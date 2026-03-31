@@ -307,13 +307,13 @@ export default function CreditsScreen() {
     : skillCredits.filter((s) => s.category === activeCategory);
   const myCredits = profile?.skillCredits ?? 0;
 
-  return (
-    <View style={[styles.container, { backgroundColor: theme.background, paddingTop: topPad }]}>
-      <View style={styles.header}>
-        <View>
-          <Text style={[styles.title, { color: theme.text }]}>Skill Credits</Text>
-          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Non-monetary skill exchange</Text>
-        </View>
+  // Everything above the trade list sits in the header so both sections
+  // scroll together — this fixes the category chips being clipped.
+  const ListHeader = (
+    <View>
+      <View style={[styles.header, { paddingTop: topPad }]}>
+        <Text style={[styles.title, { color: theme.text }]}>Skill Credits</Text>
+        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Non-monetary skill exchange</Text>
       </View>
 
       <LinearGradient
@@ -335,32 +335,15 @@ export default function CreditsScreen() {
         </Pressable>
       </LinearGradient>
 
-      <View style={[styles.howItWorks, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-        {[
-          { icon: "account-check-outline", color: theme.primary, label: "Offer skill" },
-          { icon: "swap-horizontal", color: theme.teal, label: "Trade credits" },
-          { icon: "briefcase-check-outline", color: theme.green, label: "Get help back" },
-        ].map((step, i) => (
-          <React.Fragment key={step.label}>
-            {i > 0 && <Feather name="arrow-right" size={12} color={theme.textMuted} />}
-            <View style={styles.howStep}>
-              <View style={[styles.howIcon, { backgroundColor: `${step.color}18` }]}>
-                <MaterialCommunityIcons name={step.icon as any} size={16} color={step.color} />
-              </View>
-              <Text style={[styles.howText, { color: theme.textSecondary }]}>{step.label}</Text>
-            </View>
-          </React.Fragment>
-        ))}
-      </View>
-
-      <FlatList
-        data={CATEGORIES}
+      {/* Category filter chips */}
+      <ScrollView
         horizontal
-        keyExtractor={(c) => c}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.categoriesContainer}
-        renderItem={({ item }) => (
+      >
+        {CATEGORIES.map((item) => (
           <Pressable
+            key={item}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setActiveCategory(item);
@@ -375,12 +358,17 @@ export default function CreditsScreen() {
               {item}
             </Text>
           </Pressable>
-        )}
-      />
+        ))}
+      </ScrollView>
+    </View>
+  );
 
+  return (
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
       <FlatList
         data={filtered}
         keyExtractor={(s) => s.id}
+        ListHeaderComponent={ListHeader}
         contentContainerStyle={[styles.listContent, { paddingBottom: Platform.OS === "web" ? 84 + 34 : 100 }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -414,15 +402,7 @@ const styles = StyleSheet.create({
   myCreditsLabel: { fontSize: 11, fontFamily: "Inter_500Medium" },
   earnBtn: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
   earnBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  howItWorks: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center",
-    gap: 8, marginHorizontal: 20, marginBottom: 16,
-    padding: 14, borderRadius: 14, borderWidth: 1,
-  },
-  howStep: { alignItems: "center", gap: 5 },
-  howIcon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  howText: { fontSize: 9, fontFamily: "Inter_500Medium", textAlign: "center" },
-  categoriesContainer: { paddingHorizontal: 20, paddingBottom: 12 },
+  categoriesContainer: { paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
   categoryPill: {
     paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20,
     borderWidth: 1, marginRight: 8,

@@ -7,8 +7,8 @@ import {
   Platform,
 } from "react-native";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import Colors from "@/constants/colors";
 import { Project } from "@/context/AppContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface ProjectCardProps {
   project: Project;
@@ -20,14 +20,14 @@ interface ProjectCardProps {
   compact?: boolean;
 }
 
-const DOMAIN_COLORS: Record<string, string> = {
-  Technology: Colors.dark.primaryBlueBright,
-  Healthcare: Colors.dark.green,
-  Finance: Colors.dark.orange,
-  Education: Colors.dark.violetLight,
+const DOMAIN_ACCENT: Record<string, string> = {
+  Technology: "#6366F1",
+  Healthcare: "#22C55E",
+  Finance: "#F97316",
+  Education: "#8B5CF6",
   Agriculture: "#16A34A",
-  Design: Colors.dark.cyan,
-  default: Colors.dark.violetLight,
+  Design: "#06B6D4",
+  default: "#8B5CF6",
 };
 
 export function ProjectCard({
@@ -39,80 +39,75 @@ export function ProjectCard({
   onApply,
   compact = false,
 }: ProjectCardProps) {
-  const domainColor = DOMAIN_COLORS[project.domain] ?? DOMAIN_COLORS["default"];
-  const spotsLeft = project.teamSize - project.currentTeam;
+  const { theme } = useTheme();
+  const domainColor = DOMAIN_ACCENT[project.domain] ?? DOMAIN_ACCENT.default;
 
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        pressed && { opacity: 0.92, transform: [{ scale: 0.99 }] },
+        {
+          backgroundColor: theme.card,
+          borderColor: theme.cardBorder,
+        },
+        pressed && { opacity: 0.93, transform: [{ scale: 0.99 }] },
       ]}
     >
-      {/* Header Row — badges left, match score right */}
+      {/* Header Row */}
       <View style={styles.headerRow}>
         <View style={styles.badgesLeft}>
           <View style={[styles.domainBadge, { borderColor: domainColor }]}>
-            <Text style={[styles.domainText, { color: domainColor }]}>
-              {project.domain}
-            </Text>
+            <Text style={[styles.domainText, { color: domainColor }]}>{project.domain}</Text>
           </View>
           {project.governmentBacked && (
-            <View style={styles.govBadge}>
-              <Feather name="shield" size={9} color={Colors.dark.orange} />
-              <Text style={styles.govText}>Gov Backed</Text>
+            <View style={[styles.govBadge, { backgroundColor: `${theme.orange}12` }]}>
+              <Feather name="shield" size={9} color={theme.orange} />
+              <Text style={[styles.govText, { color: theme.orange }]}>Gov</Text>
             </View>
           )}
           {project.isForked && (
-            <View style={styles.forkBadge}>
-              <Feather name="git-branch" size={9} color={Colors.dark.cyan} />
-              <Text style={styles.forkText}>Forked</Text>
+            <View style={[styles.forkBadge, { backgroundColor: `${theme.cyan}12` }]}>
+              <Feather name="git-branch" size={9} color={theme.cyan} />
+              <Text style={[styles.forkText, { color: theme.cyan }]}>Forked</Text>
             </View>
           )}
         </View>
         {project.matchScore != null && (
-          <View style={styles.matchBadge}>
-            <Text style={styles.matchText}>{project.matchScore}%</Text>
-            <Text style={styles.matchLabel}>match</Text>
+          <View style={[styles.matchBadge, { backgroundColor: `${theme.green}12`, borderColor: `${theme.green}30` }]}>
+            <Text style={[styles.matchText, { color: theme.green }]}>{project.matchScore}%</Text>
+            <Text style={[styles.matchLabel, { color: theme.green }]}>match</Text>
           </View>
         )}
       </View>
 
       {/* Title */}
-      <Text style={styles.title} numberOfLines={2}>
+      <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
         {project.title}
       </Text>
       {!compact && (
-        <Text style={styles.description} numberOfLines={2}>
+        <Text style={[styles.description, { color: theme.textSecondary }]} numberOfLines={2}>
           {project.description}
         </Text>
       )}
 
-      {/* Creator row — tightly aligned */}
+      {/* Creator Row */}
       <View style={styles.creatorRow}>
-        <View style={styles.creatorAvatar}>
-          <Text style={styles.creatorInitial}>
-            {project.creatorName[0] ?? "?"}
-          </Text>
+        <View style={[styles.creatorAvatar, { backgroundColor: theme.primary }]}>
+          <Text style={styles.creatorInitial}>{project.creatorName[0] ?? "?"}</Text>
         </View>
-        <Text style={styles.creatorName} numberOfLines={1}>
+        <Text style={[styles.creatorName, { color: theme.textSecondary }]} numberOfLines={1}>
           {project.creatorName}
         </Text>
-        <Text style={styles.dot}>·</Text>
-        <Text style={styles.createdAt} numberOfLines={1}>
-          {new Date(project.createdAt).toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-          })}
+        <Text style={[styles.dot, { color: theme.textMuted }]}>·</Text>
+        <Text style={[styles.createdAt, { color: theme.textMuted }]} numberOfLines={1}>
+          {new Date(project.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
         </Text>
         {project.isPaid && (
           <>
-            <Text style={styles.dot}>·</Text>
-            <Feather name="dollar-sign" size={11} color={Colors.dark.green} />
-            <Text style={[styles.createdAt, { color: Colors.dark.green }]}>
-              {project.salary ?? "Paid"}
-            </Text>
+            <Text style={[styles.dot, { color: theme.textMuted }]}>·</Text>
+            <Feather name="dollar-sign" size={11} color={theme.green} />
+            <Text style={[styles.createdAt, { color: theme.green }]}>{project.salary ?? "Paid"}</Text>
           </>
         )}
       </View>
@@ -120,8 +115,8 @@ export function ProjectCard({
       {/* Tags */}
       <View style={styles.tagsRow}>
         {project.tags.slice(0, 3).map((tag) => (
-          <View key={tag} style={styles.tag}>
-            <Text style={styles.tagText}>{tag}</Text>
+          <View key={tag} style={[styles.tag, { backgroundColor: theme.backgroundSecondary }]}>
+            <Text style={[styles.tagText, { color: theme.textSecondary }]}>{tag}</Text>
           </View>
         ))}
       </View>
@@ -129,40 +124,30 @@ export function ProjectCard({
       {/* Roles Needed */}
       {project.rolesNeeded.length > 0 && (
         <View style={styles.rolesRow}>
-          <MaterialCommunityIcons
-            name="account-search"
-            size={12}
-            color={Colors.dark.orange}
-          />
-          <Text style={styles.rolesText} numberOfLines={1}>
+          <MaterialCommunityIcons name="account-search" size={12} color={theme.orange} />
+          <Text style={[styles.rolesText, { color: theme.orange }]} numberOfLines={1}>
             {project.rolesNeeded.slice(0, 2).join(" · ")}
-            {project.rolesNeeded.length > 2
-              ? ` +${project.rolesNeeded.length - 2}`
-              : ""}
+            {project.rolesNeeded.length > 2 ? ` +${project.rolesNeeded.length - 2}` : ""}
           </Text>
         </View>
       )}
 
       {/* Footer */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { borderTopColor: theme.separator }]}>
         <View style={styles.footerLeft}>
           <View style={styles.stat}>
-            <Feather name="users" size={11} color={Colors.dark.textMuted} />
-            <Text style={styles.statText}>
+            <Feather name="users" size={11} color={theme.textMuted} />
+            <Text style={[styles.statText, { color: theme.textSecondary }]}>
               {project.currentTeam}/{project.teamSize}
             </Text>
           </View>
           <View style={styles.stat}>
-            <MaterialCommunityIcons
-              name="lightning-bolt"
-              size={11}
-              color={Colors.dark.violet}
-            />
-            <Text style={styles.statText}>{project.skillCreditsRequired}cr</Text>
+            <MaterialCommunityIcons name="lightning-bolt" size={11} color={theme.teal} />
+            <Text style={[styles.statText, { color: theme.textSecondary }]}>{project.skillCreditsRequired}cr</Text>
           </View>
           <View style={styles.stat}>
-            <Feather name="heart" size={11} color={Colors.dark.textMuted} />
-            <Text style={styles.statText}>
+            <Feather name="heart" size={11} color={theme.textMuted} />
+            <Text style={[styles.statText, { color: theme.textSecondary }]}>
               {project.likeCount + (isLiked ? 1 : 0)}
             </Text>
           </View>
@@ -172,21 +157,24 @@ export function ProjectCard({
             onPress={onLike}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Feather
-              name="heart"
-              size={17}
-              color={isLiked ? "#EF4444" : Colors.dark.textSecondary}
-            />
+            <Feather name="heart" size={17} color={isLiked ? "#EF4444" : theme.textSecondary} />
           </Pressable>
           <Pressable
             onPress={onApply}
-            style={[styles.applyBtn, isApplied && styles.applyBtnApplied]}
             disabled={isApplied}
+            style={[
+              styles.applyBtn,
+              isApplied
+                ? { backgroundColor: `${theme.green}12`, borderWidth: 1, borderColor: `${theme.green}35` }
+                : { backgroundColor: theme.orange },
+            ]}
           >
-            <Text
-              style={[styles.applyBtnText, isApplied && styles.applyBtnTextApplied]}
-            >
-              {isApplied ? "Applied ✓" : "Apply"}
+            {isApplied && <Feather name="check" size={11} color={theme.green} />}
+            <Text style={[
+              styles.applyBtnText,
+              { color: isApplied ? theme.green : "#fff" },
+            ]}>
+              {isApplied ? "Applied" : "Apply"}
             </Text>
           </Pressable>
         </View>
@@ -197,247 +185,74 @@ export function ProjectCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Colors.dark.card,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: Colors.dark.cardBorder,
     ...Platform.select({
-      ios: {
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.18,
-        shadowRadius: 10,
-      },
-      android: { elevation: 4 },
-      web: {
-        boxShadow: "0 4px 16px rgba(0,0,0,0.28)",
-      },
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+      android: { elevation: 2 },
+      web: { boxShadow: "0 2px 12px rgba(0,0,0,0.08)" },
     }),
   },
-
-  // Header
   headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 10,
-    gap: 8,
+    flexDirection: "row", alignItems: "center",
+    justifyContent: "space-between", marginBottom: 10, gap: 8,
   },
   badgesLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    flex: 1,
-    flexWrap: "nowrap",
-    overflow: "hidden",
+    flexDirection: "row", alignItems: "center", gap: 6,
+    flex: 1, flexWrap: "nowrap", overflow: "hidden",
   },
-  domainBadge: {
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    flexShrink: 0,
-  },
-  domainText: {
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.2,
-  },
+  domainBadge: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3, flexShrink: 0 },
+  domainText: { fontSize: 10, fontFamily: "Inter_600SemiBold" },
   govBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    backgroundColor: "rgba(249,115,22,0.12)",
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    flexShrink: 0,
+    flexDirection: "row", alignItems: "center", gap: 3,
+    borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, flexShrink: 0,
   },
-  govText: {
-    fontSize: 9,
-    color: Colors.dark.orange,
-    fontFamily: "Inter_600SemiBold",
-  },
+  govText: { fontSize: 9, fontFamily: "Inter_600SemiBold" },
   forkBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    backgroundColor: "rgba(6,182,212,0.12)",
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    flexShrink: 0,
+    flexDirection: "row", alignItems: "center", gap: 3,
+    borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, flexShrink: 0,
   },
-  forkText: {
-    fontSize: 9,
-    color: Colors.dark.cyan,
-    fontFamily: "Inter_600SemiBold",
-  },
+  forkText: { fontSize: 9, fontFamily: "Inter_600SemiBold" },
   matchBadge: {
-    alignItems: "center",
-    backgroundColor: "rgba(34,197,94,0.12)",
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: "rgba(34,197,94,0.3)",
-    flexShrink: 0,
-    minWidth: 48,
+    alignItems: "center", borderRadius: 8,
+    paddingHorizontal: 8, paddingVertical: 4,
+    borderWidth: 1, flexShrink: 0, minWidth: 48,
   },
-  matchText: {
-    fontSize: 13,
-    fontFamily: "Inter_700Bold",
-    color: Colors.dark.green,
-    lineHeight: 16,
-    textAlign: "center",
-  },
-  matchLabel: {
-    fontSize: 8,
-    color: Colors.dark.green,
-    fontFamily: "Inter_500Medium",
-    opacity: 0.8,
-    textAlign: "center",
-  },
-
-  // Content
-  title: {
-    fontSize: 15,
-    fontFamily: "Inter_700Bold",
-    color: Colors.dark.text,
-    lineHeight: 21,
-    marginBottom: 5,
-  },
-  description: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    color: Colors.dark.textSecondary,
-    lineHeight: 18,
-    marginBottom: 10,
-  },
-
-  // Creator row — all items vertically centered
+  matchText: { fontSize: 13, fontFamily: "Inter_700Bold", lineHeight: 16, textAlign: "center" },
+  matchLabel: { fontSize: 8, fontFamily: "Inter_500Medium", opacity: 0.8, textAlign: "center" },
+  title: { fontSize: 15, fontFamily: "Inter_700Bold", lineHeight: 21, marginBottom: 5 },
+  description: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18, marginBottom: 10 },
   creatorRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    marginBottom: 10,
-    flexWrap: "nowrap",
-    overflow: "hidden",
+    flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 10,
+    flexWrap: "nowrap", overflow: "hidden",
   },
   creatorAvatar: {
-    width: 20,
-    height: 20,
-    borderRadius: 6,
-    backgroundColor: Colors.dark.primaryBlue,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
+    width: 20, height: 20, borderRadius: 6,
+    alignItems: "center", justifyContent: "center", flexShrink: 0,
   },
-  creatorInitial: {
-    fontSize: 9,
-    fontFamily: "Inter_700Bold",
-    color: "#fff",
-  },
-  creatorName: {
-    fontSize: 12,
-    fontFamily: "Inter_500Medium",
-    color: Colors.dark.textSecondary,
-    flexShrink: 1,
-  },
-  dot: {
-    color: Colors.dark.textMuted,
-    fontSize: 12,
-    flexShrink: 0,
-  },
-  createdAt: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    color: Colors.dark.textMuted,
-    flexShrink: 0,
-  },
-
-  // Tags
-  tagsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 5,
-    marginBottom: 8,
-  },
-  tag: {
-    backgroundColor: Colors.dark.backgroundSecondary,
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-  },
-  tagText: {
-    fontSize: 10,
-    fontFamily: "Inter_500Medium",
-    color: Colors.dark.textSecondary,
-  },
-
-  // Roles
-  rolesRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    marginBottom: 10,
-  },
-  rolesText: {
-    fontSize: 11,
-    fontFamily: "Inter_500Medium",
-    color: Colors.dark.orange,
-    flex: 1,
-  },
-
-  // Footer
+  creatorInitial: { fontSize: 9, fontFamily: "Inter_700Bold", color: "#fff" },
+  creatorName: { fontSize: 12, fontFamily: "Inter_500Medium", flexShrink: 1 },
+  dot: { fontSize: 12, flexShrink: 0 },
+  createdAt: { fontSize: 11, fontFamily: "Inter_400Regular", flexShrink: 0 },
+  tagsRow: { flexDirection: "row", flexWrap: "wrap", gap: 5, marginBottom: 8 },
+  tag: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
+  tagText: { fontSize: 10, fontFamily: "Inter_500Medium" },
+  rolesRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 10 },
+  rolesText: { fontSize: 11, fontFamily: "Inter_500Medium", flex: 1 },
   footer: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: "row", alignItems: "center",
     justifyContent: "space-between",
-    borderTopWidth: 1,
-    borderTopColor: Colors.dark.separator,
-    paddingTop: 10,
-    marginTop: 2,
+    borderTopWidth: 1, paddingTop: 10, marginTop: 2,
   },
-  footerLeft: {
-    flexDirection: "row",
-    gap: 12,
-    alignItems: "center",
-  },
-  stat: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-  },
-  statText: {
-    fontSize: 11,
-    fontFamily: "Inter_500Medium",
-    color: Colors.dark.textSecondary,
-  },
-  footerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
+  footerLeft: { flexDirection: "row", gap: 12, alignItems: "center" },
+  stat: { flexDirection: "row", alignItems: "center", gap: 3 },
+  statText: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  footerActions: { flexDirection: "row", alignItems: "center", gap: 12 },
   applyBtn: {
-    backgroundColor: Colors.dark.orange,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    flexDirection: "row", alignItems: "center", gap: 4,
+    borderRadius: 8, paddingHorizontal: 14, paddingVertical: 7,
   },
-  applyBtnApplied: {
-    backgroundColor: "rgba(34,197,94,0.12)",
-    borderWidth: 1,
-    borderColor: Colors.dark.green,
-  },
-  applyBtnText: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-    color: "#fff",
-  },
-  applyBtnTextApplied: {
-    color: Colors.dark.green,
-  },
+  applyBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
 });

@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { useApp, UserProfile } from "@/context/AppContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -145,6 +146,7 @@ const TOTAL_STEPS = 5;
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const { setProfile } = useApp();
+  const { isDark, toggleTheme } = useTheme();
   const scrollRef = useRef<ScrollView>(null);
 
   const [step, setStep] = useState(0);
@@ -247,6 +249,12 @@ export default function OnboardingScreen() {
         <Text style={styles.stepLabel}>
           {step + 1} of {TOTAL_STEPS}
         </Text>
+        <Pressable
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); toggleTheme(); }}
+          style={styles.themeToggleBtn}
+        >
+          <Feather name={isDark ? "sun" : "moon"} size={17} color={Colors.dark.textSecondary} />
+        </Pressable>
       </View>
 
       <ScrollView
@@ -583,6 +591,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_500Medium",
     color: Colors.dark.textMuted,
+  },
+  themeToggleBtn: {
+    width: 36, height: 36, borderRadius: 10,
+    alignItems: "center", justifyContent: "center",
+    backgroundColor: Colors.dark.backgroundSecondary,
   },
   scrollContent: {
     paddingHorizontal: 20,

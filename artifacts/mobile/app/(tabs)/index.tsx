@@ -71,7 +71,7 @@ function getGreeting() {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { profile, recommendations, likedProjects, appliedProjects, toggleLike, applyToProject, notifications } = useApp();
-  const { theme } = useTheme();
+  const { theme, isDark, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const unread = notifications.filter((n) => !n.read).length;
   const topPad = Platform.OS === "web" ? 67 : insets.top;
@@ -99,6 +99,12 @@ export default function HomeScreen() {
           </Text>
         </View>
         <View style={styles.headerRight}>
+          <Pressable
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); toggleTheme(); }}
+            style={({ pressed }) => [styles.notifBtn, { backgroundColor: theme.card, borderColor: theme.cardBorder }, pressed && { opacity: 0.7 }]}
+          >
+            <Feather name={isDark ? "sun" : "moon"} size={17} color={theme.textSecondary} />
+          </Pressable>
           <Pressable
             onPress={() => router.push("/(tabs)/profile")}
             style={({ pressed }) => [styles.notifBtn, { backgroundColor: theme.card, borderColor: theme.cardBorder }, pressed && { opacity: 0.7 }]}

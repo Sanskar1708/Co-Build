@@ -11,6 +11,7 @@ import {
   Pressable,
   Platform,
   Animated,
+  Modal,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
@@ -26,6 +27,10 @@ export default function ProjectDetailScreen() {
 
   // Per-role applied state
   const [appliedRoles, setAppliedRoles] = useState<Record<string, boolean>>({});
+  // Role confirmation state — which role is pending confirmation
+  const [confirmRole, setConfirmRole] = useState<string | null>(null);
+  // After confirmation: show brief success before resetting
+  const [justAppliedRole, setJustAppliedRole] = useState<string | null>(null);
   // Animated scale for main CTA button
   const applyScale = useRef(new Animated.Value(1)).current;
 
@@ -73,11 +78,18 @@ export default function ProjectDetailScreen() {
 
   const handleRoleApply = (role: string) => {
     if (appliedRoles[role]) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setAppliedRoles((prev) => ({ ...prev, [role]: true }));
-    // Also mark full project as applied
-    if (!isApplied) applyToProject(project.id);
-    showToast(`Applied for ${role}! Pending review. ⏳`, "success");
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setConfirmRole(role);
+  };
+
+  const handleConfirmRoleApply = () => {
+    if (!confirmRole) return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setAppliedRoles((prev) => ({ ...prev, [confirmRole]: true }));
+    setJustAppliedRole(confirmRole);
+    setConfirmRole(null);
+    showToast(`Applied for ${confirmRole}! Pending review. ⏳`, "success");
+    setTimeout(() => setJustAppliedRole(null), 2500);
   };
 
   const handleFork = () => {
@@ -223,7 +235,7 @@ export default function ProjectDetailScreen() {
               </View>
             </View>
             {project.rolesNeeded.map((role) => {
-              const roleApplied = appliedRoles[role] || isApplied;
+              const roleApplied = !!appliedRoles[role];
               return (
                 <View key={role} style={[styles.roleItem, { borderTopColor: theme.separator }]}>
                   <View style={[styles.roleDot, { backgroundColor: theme.orange }]} />
@@ -299,6 +311,56 @@ export default function ProjectDetailScreen() {
           </Pressable>
         )}
       </ScrollView>
+
+      {/* Role Confirmation Modal */}
+      <Modal visible={confirmRole !== null} transparent animationType="fade" onRequestClose={() => setConfirmRole(null)}>
+        <View style={styles.confirmOverlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setConfirmRole(null)} />
+          <View style={[styles.confirmCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+            <View style={[styles.confirmIconBg, { backgroundColor: `${theme.orange}15` }]}>
+              <MaterialCommunityIcons name="account-arrow-right-outline" size={28} color={theme.orange} />
+            </View>
+            <Text style={[styles.confirmTitle, { color: theme.text }]}>Confirm Application</Text>
+            <Text style={[styles.confirmDesc, { color: theme.textSecondary }]}>
+              Send your application for the role of
+            </Text>
+            <View style={[styles.confirmRolePill, { backgroundColor: `${theme.orange}12`, borderColor: `${theme.orange}35` }]}>
+              <Text style={[styles.confirmRoleText, { color: theme.orange }]}>{confirmRole}</Text>
+            </View>
+            <Text style={[styles.confirmNote, { color: theme.textMuted }]}>
+              Your profile and skill credits will be shared with the project creator.
+            </Text>
+            <View style={styles.confirmActions}>
+              <Pressable
+                onPress={() => setConfirmRole(null)}
+                style={[styles.confirmCancelBtn, { borderColor: theme.cardBorder, backgroundColor: theme.backgroundSecondary }]}
+              >
+                <Text style={[styles.confirmCancelText, { color: theme.textSecondary }]}>Cancel</Text>
+              </Pressable>
+              <Pressable onPress={handleConfirmRoleApply} style={styles.confirmSendBtn}>
+                <LinearGradient
+                  colors={["#EA580C", "#F97316"]}
+                  start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                  style={styles.confirmSendGrad}
+                >
+                  <MaterialCommunityIcons name="send" size={15} color="#fff" />
+                  <Text style={styles.confirmSendText}>Send Application</Text>
+                </LinearGradient>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Just-Applied Success Overlay (brief) */}
+      {justAppliedRole && (
+        <View style={styles.justAppliedBanner} pointerEvents="none">
+          <View style={[styles.justAppliedInner, { backgroundColor: theme.green }]}>
+            <Feather name="check-circle" size={16} color="#fff" />
+            <Text style={styles.justAppliedText}>Applied for {justAppliedRole}!</Text>
+          </View>
+        </View>
+      )}
 
       {/* Apply Footer */}
       <View style={[styles.applyFooter, { paddingBottom: bottomPad + 12, borderTopColor: theme.separator, backgroundColor: theme.background }]}>
@@ -478,4 +540,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, borderWidth: 1, width: "100%",
   },
   pendingRowText: { fontSize: 12, fontFamily: "Inter_500Medium", flex: 1 },
+  // Role confirmation modal
+  confirmOverlay: {
+    flex: 1, backgroundColor: "rgba(2,6,23,0.75)",
+    alignItems: "center", justifyContent: "center", padding: 28,
+  },
+  confirmCard: {
+    width: "100%", maxWidth: 360, borderRadius: 22, padding: 24,
+    borderWidth: 1, alignItems: "center", gap: 8,
+    ...Platform.select({
+      ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.5, shadowRadius: 32 },
+      android: { elevation: 20 },
+      web: { boxShadow: "0 24px 64px rgba(0,0,0,0.6)" },
+    }),
+  },
+  confirmIconBg: { width: 60, height: 60, borderRadius: 18, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  confirmTitle: { fontSize: 20, fontFamily: "Inter_700Bold", textAlign: "center" },
+  confirmDesc: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
+  confirmRolePill: {
+    borderWidth: 1, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 8, marginVertical: 4,
+  },
+  confirmRoleText: { fontSize: 15, fontFamily: "Inter_700Bold", textAlign: "center" },
+  confirmNote: { fontSize: 12, fontFamily: "Inter_400Regular", textAlign: "center", lineHeight: 18 },
+  confirmActions: { flexDirection: "row", gap: 10, width: "100%", marginTop: 8 },
+  confirmCancelBtn: {
+    flex: 0.4, borderRadius: 12, borderWidth: 1,
+    paddingVertical: 13, alignItems: "center", justifyContent: "center",
+  },
+  confirmCancelText: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  confirmSendBtn: { flex: 1, borderRadius: 12, overflow: "hidden" },
+  confirmSendGrad: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 7, paddingVertical: 13, borderRadius: 12,
+  },
+  confirmSendText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  // Just-applied banner
+  justAppliedBanner: {
+    position: "absolute", bottom: 120, left: 0, right: 0,
+    alignItems: "center", zIndex: 999,
+  },
+  justAppliedInner: {
+    flexDirection: "row", alignItems: "center", gap: 8,
+    paddingHorizontal: 20, paddingVertical: 10, borderRadius: 20,
+  },
+  justAppliedText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#fff" },
 });

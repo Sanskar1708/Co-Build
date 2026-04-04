@@ -24,10 +24,12 @@ function PitchModal({
   visible,
   idea,
   onClose,
+  onSubmitSuccess,
 }: {
   visible: boolean;
   idea: IdeaTankItem | null;
   onClose: () => void;
+  onSubmitSuccess?: (ideaId: string) => void;
 }) {
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -47,6 +49,7 @@ function PitchModal({
       Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }).start();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showToast("Pitch submitted to AI Arena! 🚀", "success");
+      if (idea) onSubmitSuccess?.(idea.id);
       setTimeout(() => {
         setSubmitted(false);
         setTitle("");
@@ -166,11 +169,13 @@ function IdeaDetailModal({
   item,
   onClose,
   onPitch,
+  isSubmitted,
 }: {
   visible: boolean;
   item: IdeaTankItem | null;
   onClose: () => void;
   onPitch: (idea: IdeaTankItem) => void;
+  isSubmitted: boolean;
 }) {
   const { theme } = useTheme();
   if (!item) return null;
@@ -188,7 +193,10 @@ function IdeaDetailModal({
         <View style={[styles.detailPanel, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
           <View style={[styles.modalHandle, { backgroundColor: theme.cardBorder }]} />
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20 }}
+          >
             {/* Header */}
             <View style={styles.detailHeader}>
               <View style={[styles.orgBadge, { borderColor: ORG_COLOR }]}>
@@ -273,24 +281,46 @@ function IdeaDetailModal({
             )}
           </ScrollView>
 
-          {/* Sticky Submit to Arena button */}
+          {/* Sticky footer */}
           <View style={[styles.detailFooter, { borderTopColor: theme.separator, backgroundColor: theme.card }]}>
-            <Pressable
-              onPress={() => {
-                if (!isAssigned) {
+            {isAssigned ? (
+              <View style={[styles.assignedBtn, { borderColor: theme.cardBorder }]}>
+                <Feather name="check-circle" size={16} color={theme.green} />
+                <Text style={[styles.assignedBtnText, { color: theme.green }]}>Team Assigned by AI</Text>
+              </View>
+            ) : isSubmitted ? (
+              <>
+                {/* Submitted state */}
+                <View style={[styles.submittedBtn, { borderColor: `${theme.green}40`, backgroundColor: `${theme.green}10` }]}>
+                  <Feather name="check-circle" size={16} color={theme.green} />
+                  <Text style={[styles.submittedBtnText, { color: theme.green }]}>Submitted to Arena</Text>
+                </View>
+                {/* Additional submit */}
+                <Pressable
+                  onPress={() => {
+                    onClose();
+                    setTimeout(() => onPitch(item), 350);
+                  }}
+                  style={({ pressed }) => [pressed && { opacity: 0.85 }, styles.additionalSubmitBtn]}
+                >
+                  <LinearGradient
+                    colors={["#1E3A8A", "#4338CA"]}
+                    start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+                    style={styles.additionalSubmitGrad}
+                  >
+                    <MaterialCommunityIcons name="plus" size={16} color="#fff" />
+                    <Text style={styles.additionalSubmitText}>Submit Additional Idea</Text>
+                  </LinearGradient>
+                </Pressable>
+              </>
+            ) : (
+              <Pressable
+                onPress={() => {
                   onClose();
                   setTimeout(() => onPitch(item), 350);
-                }
-              }}
-              disabled={isAssigned}
-              style={({ pressed }) => [pressed && { opacity: 0.85 }]}
-            >
-              {isAssigned ? (
-                <View style={[styles.assignedBtn, { borderColor: theme.cardBorder }]}>
-                  <Feather name="check-circle" size={16} color={theme.green} />
-                  <Text style={[styles.assignedBtnText, { color: theme.green }]}>Team Assigned by AI</Text>
-                </View>
-              ) : (
+                }}
+                style={({ pressed }) => [pressed && { opacity: 0.85 }]}
+              >
                 <LinearGradient
                   colors={["#EA580C", "#F97316"]}
                   start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
@@ -299,8 +329,8 @@ function IdeaDetailModal({
                   <MaterialCommunityIcons name={isPitching ? "microphone" : "send"} size={18} color="#fff" />
                   <Text style={styles.pitchBtnText}>{isPitching ? "Submit to Arena" : "Pitch Your Solution"}</Text>
                 </LinearGradient>
-              )}
-            </Pressable>
+              </Pressable>
+            )}
           </View>
         </View>
       </View>
@@ -427,6 +457,11 @@ export default function IdeasScreen() {
   const [activeTab, setActiveTab] = useState<"all" | "gov" | "private" | "pitching">("all");
   const [pitchModalIdea, setPitchModalIdea] = useState<IdeaTankItem | null>(null);
   const [detailIdea, setDetailIdea] = useState<IdeaTankItem | null>(null);
+  const [submittedIdeas, setSubmittedIdeas] = useState<Set<string>>(new Set());
+
+  const handleSubmitSuccess = (ideaId: string) => {
+    setSubmittedIdeas((prev) => new Set(prev).add(ideaId));
+  };
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
   const filtered = ideaTank.filter((i) => {
@@ -516,12 +551,14 @@ export default function IdeasScreen() {
         visible={pitchModalIdea !== null}
         idea={pitchModalIdea}
         onClose={() => setPitchModalIdea(null)}
+        onSubmitSuccess={handleSubmitSuccess}
       />
       <IdeaDetailModal
         visible={detailIdea !== null}
         item={detailIdea}
         onClose={() => setDetailIdea(null)}
         onPitch={(idea) => setPitchModalIdea(idea)}
+        isSubmitted={detailIdea ? submittedIdeas.has(detailIdea.id) : false}
       />
     </View>
   );
@@ -597,6 +634,7 @@ const styles = StyleSheet.create({
   detailPanel: {
     borderTopLeftRadius: 26, borderTopRightRadius: 26,
     maxHeight: "90%", borderTopWidth: 1, borderLeftWidth: 1, borderRightWidth: 1,
+    overflow: "hidden",
   },
   detailHeader: {
     flexDirection: "row", alignItems: "center", gap: 8,
@@ -641,6 +679,17 @@ const styles = StyleSheet.create({
     gap: 8, borderRadius: 14, paddingVertical: 15, borderWidth: 1,
   },
   assignedBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  submittedBtn: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 8, borderRadius: 14, paddingVertical: 13, borderWidth: 1, marginBottom: 8,
+  },
+  submittedBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  additionalSubmitBtn: { borderRadius: 14, overflow: "hidden" },
+  additionalSubmitGrad: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 8, borderRadius: 14, paddingVertical: 13,
+  },
+  additionalSubmitText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#fff" },
   // Pitch Modal
   modalOverlay: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(2,6,23,0.72)" },
   modalPanel: {

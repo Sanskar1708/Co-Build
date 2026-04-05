@@ -146,7 +146,7 @@ const TOTAL_STEPS = 5;
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const { setProfile } = useApp();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, toggleTheme, theme } = useTheme();
   const scrollRef = useRef<ScrollView>(null);
 
   const [step, setStep] = useState(0);
@@ -212,7 +212,7 @@ export default function OnboardingScreen() {
           id: "b1",
           title: "Early Innovator",
           icon: "zap",
-          color: Colors.dark.orange,
+          color: theme.orange,
           earnedAt: new Date().toISOString(),
         },
       ],
@@ -238,31 +238,26 @@ export default function OnboardingScreen() {
   });
 
   return (
-    <View style={[styles.container, { paddingTop: topPad }]}>
+    <View style={[styles.container, { paddingTop: topPad, backgroundColor: theme.background }]}>
       {/* Progress Bar */}
       <View style={styles.progressContainer}>
-        <View style={styles.progressTrack}>
-          <Animated.View
-            style={[styles.progressFill, { width: progressWidth }]}
-          />
+        <View style={[styles.progressTrack, { backgroundColor: theme.backgroundSecondary }]}>
+          <Animated.View style={[styles.progressFill, { width: progressWidth, backgroundColor: theme.primary }]} />
         </View>
-        <Text style={styles.stepLabel}>
+        <Text style={[styles.stepLabel, { color: theme.textMuted }]}>
           {step + 1} of {TOTAL_STEPS}
         </Text>
         <Pressable
           onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); toggleTheme(); }}
-          style={styles.themeToggleBtn}
+          style={[styles.themeToggleBtn, { backgroundColor: theme.backgroundSecondary }]}
         >
-          <Feather name={isDark ? "sun" : "moon"} size={17} color={Colors.dark.textSecondary} />
+          <Feather name={isDark ? "sun" : "moon"} size={17} color={theme.textSecondary} />
         </Pressable>
       </View>
 
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: bottomPad + 100 },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad + 100 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -270,21 +265,21 @@ export default function OnboardingScreen() {
         {step === 0 && (
           <View style={styles.stepContent}>
             <View style={styles.stepHeader}>
-              <View style={styles.stepIcon}>
-                <Feather name="user" size={24} color={Colors.dark.primaryBlueBright} />
+              <View style={[styles.stepIcon, { backgroundColor: theme.backgroundSecondary }]}>
+                <Feather name="user" size={24} color={theme.primary} />
               </View>
-              <Text style={styles.stepTitle}>Who are you?</Text>
-              <Text style={styles.stepDesc}>
+              <Text style={[styles.stepTitle, { color: theme.text }]}>Who are you?</Text>
+              <Text style={[styles.stepDesc, { color: theme.textSecondary }]}>
                 Set up your professional identity on Cobuild
               </Text>
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name</Text>
+              <Text style={[styles.label, { color: theme.textSecondary }]}>Full Name</Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, { backgroundColor: theme.inputBackground, color: theme.text, borderColor: theme.cardBorder }]}
                 placeholder="e.g. Priya Sharma"
-                placeholderTextColor={Colors.dark.textMuted}
+                placeholderTextColor={theme.textMuted}
                 value={name}
                 onChangeText={setName}
                 autoCapitalize="words"
@@ -292,22 +287,22 @@ export default function OnboardingScreen() {
               />
             </View>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Professional Title</Text>
+              <Text style={[styles.label, { color: theme.textSecondary }]}>Professional Title</Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, { backgroundColor: theme.inputBackground, color: theme.text, borderColor: theme.cardBorder }]}
                 placeholder="e.g. Full Stack Developer, Design Student"
-                placeholderTextColor={Colors.dark.textMuted}
+                placeholderTextColor={theme.textMuted}
                 value={title}
                 onChangeText={setTitle}
                 returnKeyType="next"
               />
             </View>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Bio (optional)</Text>
+              <Text style={[styles.label, { color: theme.textSecondary }]}>Bio (optional)</Text>
               <TextInput
-                style={[styles.input, styles.inputMultiline]}
+                style={[styles.input, styles.inputMultiline, { backgroundColor: theme.inputBackground, color: theme.text, borderColor: theme.cardBorder }]}
                 placeholder="Tell collaborators about yourself..."
-                placeholderTextColor={Colors.dark.textMuted}
+                placeholderTextColor={theme.textMuted}
                 value={bio}
                 onChangeText={setBio}
                 multiline
@@ -322,15 +317,11 @@ export default function OnboardingScreen() {
         {step === 1 && (
           <View style={styles.stepContent}>
             <View style={styles.stepHeader}>
-              <View style={styles.stepIcon}>
-                <MaterialCommunityIcons
-                  name="compass-outline"
-                  size={24}
-                  color={Colors.dark.violet}
-                />
+              <View style={[styles.stepIcon, { backgroundColor: theme.backgroundSecondary }]}>
+                <MaterialCommunityIcons name="compass-outline" size={24} color={theme.violet} />
               </View>
-              <Text style={styles.stepTitle}>Your Domains</Text>
-              <Text style={styles.stepDesc}>
+              <Text style={[styles.stepTitle, { color: theme.text }]}>Your Domains</Text>
+              <Text style={[styles.stepDesc, { color: theme.textSecondary }]}>
                 Select the fields you work or study in
               </Text>
             </View>
@@ -341,9 +332,13 @@ export default function OnboardingScreen() {
                   <Pressable
                     key={d}
                     onPress={() => toggleDomain(d)}
-                    style={[styles.chip, active && styles.chipActive]}
+                    style={[
+                      styles.chip,
+                      { borderColor: theme.cardBorder, backgroundColor: theme.backgroundSecondary },
+                      active && { borderColor: theme.primary, backgroundColor: `${theme.primary}18` },
+                    ]}
                   >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                    <Text style={[styles.chipText, { color: theme.textSecondary }, active && { color: theme.primary }]}>
                       {d}
                     </Text>
                   </Pressable>
@@ -357,15 +352,11 @@ export default function OnboardingScreen() {
         {step === 2 && (
           <View style={styles.stepContent}>
             <View style={styles.stepHeader}>
-              <View style={styles.stepIcon}>
-                <MaterialCommunityIcons
-                  name="lightning-bolt"
-                  size={24}
-                  color={Colors.dark.cyan}
-                />
+              <View style={[styles.stepIcon, { backgroundColor: theme.backgroundSecondary }]}>
+                <MaterialCommunityIcons name="lightning-bolt" size={24} color={theme.cyan} />
               </View>
-              <Text style={styles.stepTitle}>Your Skills</Text>
-              <Text style={styles.stepDesc}>
+              <Text style={[styles.stepTitle, { color: theme.text }]}>Your Skills</Text>
+              <Text style={[styles.stepDesc, { color: theme.textSecondary }]}>
                 Pick the skills you bring to the table
               </Text>
             </View>
@@ -378,15 +369,11 @@ export default function OnboardingScreen() {
                     onPress={() => toggleSkill(s)}
                     style={[
                       styles.chip,
-                      active && styles.chipActiveCyan,
+                      { borderColor: theme.cardBorder, backgroundColor: theme.backgroundSecondary },
+                      active && { borderColor: theme.cyan, backgroundColor: `${theme.cyan}18` },
                     ]}
                   >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        active && styles.chipTextCyan,
-                      ]}
-                    >
+                    <Text style={[styles.chipText, { color: theme.textSecondary }, active && { color: theme.cyan }]}>
                       {s}
                     </Text>
                   </Pressable>
@@ -400,11 +387,11 @@ export default function OnboardingScreen() {
         {step === 3 && (
           <View style={styles.stepContent}>
             <View style={styles.stepHeader}>
-              <View style={styles.stepIcon}>
-                <Feather name="award" size={24} color={Colors.dark.orange} />
+              <View style={[styles.stepIcon, { backgroundColor: theme.backgroundSecondary }]}>
+                <Feather name="award" size={24} color={theme.orange} />
               </View>
-              <Text style={styles.stepTitle}>Expertise Level</Text>
-              <Text style={styles.stepDesc}>
+              <Text style={[styles.stepTitle, { color: theme.text }]}>Expertise Level</Text>
+              <Text style={[styles.stepDesc, { color: theme.textSecondary }]}>
                 This helps us match you with the right projects
               </Text>
             </View>
@@ -417,24 +404,26 @@ export default function OnboardingScreen() {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     setExpertise(level.id);
                   }}
-                  style={[styles.expertiseCard, active && styles.expertiseCardActive]}
+                  style={[
+                    styles.expertiseCard,
+                    { borderColor: theme.cardBorder, backgroundColor: theme.card },
+                    active && { borderColor: theme.primary, backgroundColor: `${theme.primary}08` },
+                  ]}
                 >
-                  <View style={[styles.expertiseIcon, active && styles.expertiseIconActive]}>
-                    <Feather
-                      name={level.icon as any}
-                      size={20}
-                      color={active ? "#fff" : Colors.dark.textSecondary}
-                    />
+                  <View style={[
+                    styles.expertiseIcon,
+                    { backgroundColor: theme.backgroundSecondary },
+                    active && { backgroundColor: theme.primary },
+                  ]}>
+                    <Feather name={level.icon as any} size={20} color={active ? "#fff" : theme.textSecondary} />
                   </View>
                   <View style={styles.expertiseContent}>
-                    <Text style={[styles.expertiseLabel, active && styles.expertiseLabelActive]}>
+                    <Text style={[styles.expertiseLabel, { color: theme.textSecondary }, active && { color: theme.text }]}>
                       {level.label}
                     </Text>
-                    <Text style={styles.expertiseDesc}>{level.desc}</Text>
+                    <Text style={[styles.expertiseDesc, { color: theme.textMuted }]}>{level.desc}</Text>
                   </View>
-                  {active && (
-                    <Feather name="check-circle" size={20} color={Colors.dark.primaryBlueBright} />
-                  )}
+                  {active && <Feather name="check-circle" size={20} color={theme.primary} />}
                 </Pressable>
               );
             })}
@@ -446,65 +435,49 @@ export default function OnboardingScreen() {
           <View style={styles.stepContent}>
             <View style={styles.allSetContainer}>
               <View style={styles.allSetIcon}>
-                <MaterialCommunityIcons
-                  name="check-decagram"
-                  size={64}
-                  color={Colors.dark.green}
-                />
+                <MaterialCommunityIcons name="check-decagram" size={64} color={theme.green} />
               </View>
-              <Text style={styles.allSetTitle}>You're all set!</Text>
-              <Text style={styles.allSetDesc}>
+              <Text style={[styles.allSetTitle, { color: theme.text }]}>You're all set!</Text>
+              <Text style={[styles.allSetDesc, { color: theme.textSecondary }]}>
                 Your profile is ready. Cobuild's AI will now match you with
                 projects that fit your skills and interests.
               </Text>
 
-              <View style={styles.summaryCard}>
-                <Text style={styles.summaryTitle}>{name}</Text>
-                <Text style={styles.summarySubtitle}>{title}</Text>
+              <View style={[styles.summaryCard, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+                <Text style={[styles.summaryTitle, { color: theme.text }]}>{name}</Text>
+                <Text style={[styles.summarySubtitle, { color: theme.primary }]}>{title}</Text>
                 <View style={styles.summaryRow}>
-                  <Feather name="layers" size={13} color={Colors.dark.violet} />
-                  <Text style={styles.summaryText}>
+                  <Feather name="layers" size={13} color={theme.violet} />
+                  <Text style={[styles.summaryText, { color: theme.textSecondary }]}>
                     {selectedDomains.slice(0, 3).join(", ")}
-                    {selectedDomains.length > 3
-                      ? ` +${selectedDomains.length - 3}`
-                      : ""}
+                    {selectedDomains.length > 3 ? ` +${selectedDomains.length - 3}` : ""}
                   </Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <MaterialCommunityIcons
-                    name="lightning-bolt"
-                    size={13}
-                    color={Colors.dark.cyan}
-                  />
-                  <Text style={styles.summaryText}>
+                  <MaterialCommunityIcons name="lightning-bolt" size={13} color={theme.cyan} />
+                  <Text style={[styles.summaryText, { color: theme.textSecondary }]}>
                     {selectedSkills.slice(0, 4).join(", ")}
-                    {selectedSkills.length > 4
-                      ? ` +${selectedSkills.length - 4}`
-                      : ""}
+                    {selectedSkills.length > 4 ? ` +${selectedSkills.length - 4}` : ""}
                   </Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <Feather name="award" size={13} color={Colors.dark.orange} />
-                  <Text style={styles.summaryText}>{expertise}</Text>
+                  <Feather name="award" size={13} color={theme.orange} />
+                  <Text style={[styles.summaryText, { color: theme.textSecondary }]}>{expertise}</Text>
                 </View>
                 <View style={[styles.summaryRow, { marginTop: 8 }]}>
-                  <MaterialCommunityIcons
-                    name="coin"
-                    size={13}
-                    color={Colors.dark.green}
-                  />
-                  <Text style={[styles.summaryText, { color: Colors.dark.green }]}>
+                  <MaterialCommunityIcons name="coin" size={13} color={theme.green} />
+                  <Text style={[styles.summaryText, { color: theme.green }]}>
                     100 Skill Credits (welcome bonus)
                   </Text>
                 </View>
               </View>
 
               <View style={styles.govLogos}>
-                <Text style={styles.govLabel}>Aligned with</Text>
+                <Text style={[styles.govLabel, { color: theme.textMuted }]}>Aligned with</Text>
                 <View style={styles.govBadgesRow}>
                   {["Startup India", "Skill India", "AIC"].map((g) => (
                     <View key={g} style={styles.govBadgeItem}>
-                      <Text style={styles.govBadgeText}>{g}</Text>
+                      <Text style={[styles.govBadgeText, { color: theme.orange }]}>{g}</Text>
                     </View>
                   ))}
                 </View>
@@ -515,18 +488,13 @@ export default function OnboardingScreen() {
       </ScrollView>
 
       {/* Bottom Nav */}
-      <View
-        style={[
-          styles.bottomNav,
-          { paddingBottom: bottomPad + 16 },
-        ]}
-      >
+      <View style={[styles.bottomNav, { paddingBottom: bottomPad + 16, borderTopColor: theme.separator, backgroundColor: theme.background }]}>
         {step > 0 && (
           <Pressable
             onPress={() => goToStep(step - 1)}
-            style={styles.backBtn}
+            style={[styles.backBtn, { backgroundColor: theme.backgroundSecondary, borderColor: theme.cardBorder }]}
           >
-            <Feather name="arrow-left" size={20} color={Colors.dark.textSecondary} />
+            <Feather name="arrow-left" size={20} color={theme.textSecondary} />
           </Pressable>
         )}
         <Pressable
@@ -540,6 +508,7 @@ export default function OnboardingScreen() {
           disabled={!canProceed()}
           style={[
             styles.nextBtn,
+            { backgroundColor: theme.primary },
             step === 0 && styles.nextBtnFull,
             !canProceed() && styles.nextBtnDisabled,
           ]}
@@ -547,16 +516,8 @@ export default function OnboardingScreen() {
           <Text style={styles.nextBtnText}>
             {step === TOTAL_STEPS - 1 ? "Enter Cobuild" : "Continue"}
           </Text>
-          {step < TOTAL_STEPS - 1 && (
-            <Feather name="arrow-right" size={18} color="#fff" />
-          )}
-          {step === TOTAL_STEPS - 1 && (
-            <MaterialCommunityIcons
-              name="rocket-launch"
-              size={18}
-              color="#fff"
-            />
-          )}
+          {step < TOTAL_STEPS - 1 && <Feather name="arrow-right" size={18} color="#fff" />}
+          {step === TOTAL_STEPS - 1 && <MaterialCommunityIcons name="rocket-launch" size={18} color="#fff" />}
         </Pressable>
       </View>
     </View>

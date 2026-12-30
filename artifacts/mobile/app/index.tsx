@@ -25,7 +25,7 @@ export default function IndexScreen() {
         justifyContent: "center",
       }}
     >
-      <ActivityIndicator color={Colors.dark.primaryBlueBright} size="large" />
+      <ActivityIndicator color={Colors.dark.primaryBright} size="large" />
     </View>
   );
 }

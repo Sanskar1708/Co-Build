@@ -13,7 +13,7 @@ export function GradientText({ text, style, gradient }: GradientTextProps) {
     <Text
       style={[
         {
-          color: gradient ? gradient[0] : Colors.dark.primaryBlueBright,
+          color: gradient ? gradient[0] : Colors.dark.primaryBright,
           fontFamily: "Inter_700Bold",
         },
         style,

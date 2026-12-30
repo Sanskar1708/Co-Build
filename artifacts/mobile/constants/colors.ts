@@ -88,7 +88,7 @@ export const lightTheme = {
   gradientOrange: ["#92400E", "#F97316"] as const,
 };
 
-export type AppTheme = typeof darkTheme;
+export type AppTheme = typeof darkTheme | typeof lightTheme;
 
 // Legacy default (dark) — for any file still importing this
 const Colors = { dark: darkTheme };

@@ -465,7 +465,7 @@ export default function OnboardingScreen() {
                   <Text style={[styles.summaryText, { color: theme.textSecondary }]}>{expertise}</Text>
                 </View>
                 <View style={[styles.summaryRow, { marginTop: 8 }]}>
-                  <MaterialCommunityIcons name="coin" size={13} color={theme.green} />
+                  <MaterialCommunityIcons name="circle-multiple-outline" size={13} color={theme.green} />
                   <Text style={[styles.summaryText, { color: theme.green }]}>
                     100 Skill Credits (welcome bonus)
                   </Text>
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: "100%",
-    backgroundColor: Colors.dark.primaryBlueBright,
+    backgroundColor: Colors.dark.primaryBright,
     borderRadius: 2,
   },
   stepLabel: {
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.dark.backgroundSecondary,
   },
   chipActive: {
-    borderColor: Colors.dark.primaryBlueBright,
+    borderColor: Colors.dark.primaryBright,
     backgroundColor: "rgba(37,99,235,0.15)",
   },
   chipActiveCyan: {
@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
     color: Colors.dark.textSecondary,
   },
   chipTextActive: {
-    color: Colors.dark.primaryBlueBright,
+    color: Colors.dark.primaryBright,
   },
   chipTextCyan: {
     color: Colors.dark.cyan,
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   expertiseCardActive: {
-    borderColor: Colors.dark.primaryBlueBright,
+    borderColor: Colors.dark.primaryBright,
     backgroundColor: "rgba(37,99,235,0.08)",
   },
   expertiseIcon: {
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   expertiseIconActive: {
-    backgroundColor: Colors.dark.primaryBlueBright,
+    backgroundColor: Colors.dark.primaryBright,
   },
   expertiseContent: {
     flex: 1,
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   summarySubtitle: {
     fontSize: 14,
     fontFamily: "Inter_500Medium",
-    color: Colors.dark.primaryBlueBright,
+    color: Colors.dark.primaryBright,
     marginBottom: 4,
   },
   summaryRow: {
@@ -797,7 +797,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     height: 52,
     borderRadius: 14,
-    backgroundColor: Colors.dark.primaryBlueBright,
+    backgroundColor: Colors.dark.primaryBright,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,

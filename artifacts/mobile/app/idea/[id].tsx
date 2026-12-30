@@ -120,7 +120,7 @@ export default function IdeaDetailScreen() {
             <Text style={styles.statLabel}>Reward</Text>
           </View>
           <View style={styles.statItem}>
-            <Feather name="users" size={20} color={Colors.dark.primaryBlueBright} />
+            <Feather name="users" size={20} color={Colors.dark.primaryBright} />
             <Text style={styles.statValue}>{idea.pitchCount}</Text>
             <Text style={styles.statLabel}>Pitches</Text>
           </View>
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   org: {
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
-    color: Colors.dark.primaryBlueBright,
+    color: Colors.dark.primaryBright,
     marginBottom: 4,
   },
   domain: {

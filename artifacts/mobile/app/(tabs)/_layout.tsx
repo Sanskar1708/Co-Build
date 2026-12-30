@@ -39,14 +39,14 @@ function NativeTabLayout() {
         <NativeTabs.Trigger name="profile">
           <Icon sf={{ default: "person", selected: "person.fill" }} />
           <Label>Profile</Label>
-          {unreadCount > 0 && <Badge>{unreadCount}</Badge>}
+          {unreadCount > 0 && <Badge>{String(unreadCount)}</Badge>}
         </NativeTabs.Trigger>
         {/* Hidden screens — navigable but not shown in tab bar */}
-        <NativeTabs.Trigger name="heatmap" style={{ display: "none" }}>
+        <NativeTabs.Trigger name="heatmap" hidden>
           <Icon sf={{ default: "map", selected: "map.fill" }} />
           <Label>Local</Label>
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="brainstorm" style={{ display: "none" }}>
+        <NativeTabs.Trigger name="brainstorm" hidden>
           <Icon sf={{ default: "brain", selected: "brain" }} />
           <Label>Brainstorm</Label>
         </NativeTabs.Trigger>

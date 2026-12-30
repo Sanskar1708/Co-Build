@@ -28,7 +28,7 @@ const EARN_WAYS = [
     credits: "+20",
   },
   {
-    icon: "code-review" as const,
+    icon: "code-tags-check" as const,
     color: "#14B8A6",
     title: "Review a Pull Request",
     desc: "Code review on any open-source Cobuild project earns you 10 credits.",
